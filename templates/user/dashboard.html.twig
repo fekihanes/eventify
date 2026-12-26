@@ -1,0 +1,157 @@
+{% extends 'base.html.twig' %}
+
+{% import 'components/_icon.html.twig' as icon %}
+
+{% block title %}My dashboard — Eventify{% endblock %}
+
+{% block body %}
+    <div class="container-page py-10 lg:py-12">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-primary">Your dashboard</p>
+                <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Hello, {{ app.user.firstName }}!</h1>
+                <p class="mt-2 text-sm leading-relaxed text-slate-500">Here is what is coming up on your calendar.</p>
+            </div>
+            <a href="{{ path('app_event_index') }}" class="btn btn-primary shrink-0">{{ icon.icon('search', 'h-4 w-4') }} Find events</a>
+        </div>
+
+        <div class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {% include 'components/_stat_card.html.twig' with {
+                'label': 'Upcoming events',
+                'value': upcomingRegistrations|length,
+                'iconName': 'calendar',
+                'tone': 'primary',
+                'hint': 'Events you are attending next'
+            } %}
+            {% include 'components/_stat_card.html.twig' with {
+                'label': 'Total registrations',
+                'value': upcomingRegistrations|length + pastRegistrations|length,
+                'iconName': 'ticket',
+                'tone': 'success',
+                'hint': pastRegistrations|length ~ ' past ' ~ (pastRegistrations|length == 1 ? 'event' : 'events')
+            } %}
+            {% include 'components/_stat_card.html.twig' with {
+                'label': 'Favorite events',
+                'value': favoriteCount,
+                'iconName': 'heart',
+                'tone': 'secondary',
+                'hint': 'Saved for later'
+            } %}
+            {% include 'components/_stat_card.html.twig' with {
+                'label': 'Next event',
+                'value': nextRegistration ? nextRegistration.event.startDate|date('M j') : '—',
+                'iconName': 'clock',
+                'tone': 'sky',
+                'hint': nextRegistration ? nextRegistration.event.startDate|date('D · g:i A') : 'Nothing scheduled yet'
+            } %}
+        </div>
+
+        <div class="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_300px]">
+            <div class="min-w-0 space-y-8">
+                {% if nextRegistration %}
+                    {% set nextEvent = nextRegistration.event %}
+                    <section class="card overflow-hidden">
+                        <div class="grid md:grid-cols-[1.1fr_1fr]">
+                            <a href="{{ path('app_event_show', {'id': nextEvent.id}) }}" class="relative block min-h-56 overflow-hidden bg-gradient-to-br from-primary/30 via-primary-soft to-secondary/25">
+                                {% if nextEvent.primaryImage %}
+                                    <img src="{{ asset('uploads/events/' ~ nextEvent.primaryImage) }}" alt="{{ nextEvent.title }}" class="absolute inset-0 h-full w-full object-cover">
+                                {% else %}
+                                    <div class="absolute inset-0 flex items-center justify-center text-primary/60">{{ icon.icon('calendar', 'h-20 w-20') }}</div>
+                                {% endif %}
+                                <span class="absolute left-4 top-4 badge bg-white/95 text-primary shadow-sm backdrop-blur">{{ icon.icon('star', 'h-3.5 w-3.5') }} Your next event</span>
+                            </a>
+                            <div class="flex flex-col justify-center p-6 sm:p-8">
+                                <span class="badge w-fit bg-emerald-50 text-emerald-700">{{ icon.icon('check', 'h-3.5 w-3.5') }} Registered · Confirmed</span>
+                                <h2 class="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-ink">{{ nextEvent.title }}</h2>
+                                <div class="mt-4 space-y-2.5 text-sm text-slate-600">
+                                    <p class="flex items-center gap-2.5">{{ icon.icon('calendar', 'h-4 w-4 text-primary') }} {{ nextEvent.startDate|date('l, F j, Y') }}</p>
+                                    <p class="flex items-center gap-2.5">{{ icon.icon('clock', 'h-4 w-4 text-primary') }} {{ nextEvent.startDate|date('g:i A') }} – {{ nextEvent.endDate|date('g:i A') }}</p>
+                                    <p class="flex items-center gap-2.5">{{ icon.icon('map-pin', 'h-4 w-4 text-primary') }} {{ nextEvent.location }}</p>
+                                </div>
+                                <div class="mt-6 flex flex-wrap gap-3">
+                                    <a href="{{ path('app_event_show', {'id': nextEvent.id}) }}" class="btn btn-primary btn-sm">View event details</a>
+                                    <a href="{{ path('app_user_registrations') }}" class="btn btn-outline btn-sm">All registrations</a>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                {% else %}
+                    {% include 'components/_empty_state.html.twig' with {
+                        'title': 'No upcoming events yet',
+                        'message': 'Find something exciting and register — your next event will show up here.',
+                        'action_url': path('app_event_index'),
+                        'action_label': 'Browse events',
+                        'iconName': 'calendar'
+                    } %}
+                {% endif %}
+
+                <section>
+                    <div class="mb-4 flex items-center justify-between gap-3">
+                        <h2 class="text-xl font-extrabold tracking-tight text-ink">Upcoming registrations</h2>
+                        <a href="{{ path('app_user_registrations') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-dark">View all {{ icon.icon('arrow-right', 'h-4 w-4') }}</a>
+                    </div>
+                    {% if upcomingRegistrations is not empty %}
+                        <div class="space-y-4">
+                            {% for registration in upcomingRegistrations|slice(0, 4) %}
+                                {% set event = registration.event %}
+                                <a href="{{ path('app_event_show', {'id': event.id}) }}" class="card group flex flex-col gap-4 p-4 transition hover:border-primary/20 hover:shadow-lg sm:flex-row sm:items-center">
+                                    <div class="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-primary/25 via-primary-soft to-secondary/20 sm:w-40">
+                                        {% if event.primaryImage %}
+                                            <img src="{{ asset('uploads/events/' ~ event.primaryImage) }}" alt="{{ event.title }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                                        {% else %}
+                                            <div class="flex h-full w-full items-center justify-center text-primary/60">{{ icon.icon('calendar', 'h-9 w-9') }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="min-w-0 flex-1">
+                                        <p class="text-xs font-semibold uppercase tracking-wider text-primary">{{ event.category.name }}</p>
+                                        <h3 class="mt-1 truncate text-base font-bold text-ink transition group-hover:text-primary">{{ event.title }}</h3>
+                                        <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500">
+                                            <span class="inline-flex items-center gap-1.5">{{ icon.icon('calendar', 'h-4 w-4 text-slate-400') }} {{ event.startDate|date('D, M j · g:i A') }}</span>
+                                            <span class="inline-flex items-center gap-1.5">{{ icon.icon('map-pin', 'h-4 w-4 text-slate-400') }} {{ event.location }}</span>
+                                        </div>
+                                    </div>
+                                    <span class="badge w-fit shrink-0 bg-emerald-50 text-emerald-700">Confirmed</span>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="card p-6 text-sm text-slate-500">You have no upcoming registrations. <a href="{{ path('app_event_index') }}" class="font-semibold text-primary hover:text-primary-dark">Find your next event</a>.</div>
+                    {% endif %}
+                </section>
+            </div>
+
+            <aside class="space-y-6">
+                <div class="card p-6 text-center">
+                    <div class="flex justify-center">
+                        {% include 'components/_avatar.html.twig' with {'account': app.user, 'size': 'lg'} only %}
+                    </div>
+                    <h2 class="mt-4 text-lg font-extrabold text-ink">{{ app.user.fullName }}</h2>
+                    <p class="mt-0.5 truncate text-sm text-slate-500">{{ app.user.email }}</p>
+                    <span class="badge mt-3 {{ is_granted('ROLE_ADMIN') ? 'bg-primary-soft text-primary' : 'bg-slate-100 text-slate-600' }}">
+                        {{ is_granted('ROLE_ADMIN') ? 'Administrator' : 'Member' }}
+                    </span>
+                    <a href="{{ path('app_user_profile') }}" class="btn btn-outline btn-sm mt-5 w-full">{{ icon.icon('pencil', 'h-4 w-4') }} Edit profile</a>
+                </div>
+                <div class="card p-4">
+                    <p class="px-2 pb-2 text-xs font-bold uppercase tracking-wider text-slate-400">Quick links</p>
+                    <nav class="space-y-1">
+                        <a href="{{ path('app_user_registrations') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-primary-soft hover:text-primary">
+                            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-soft text-primary">{{ icon.icon('ticket', 'h-4 w-4') }}</span> My registrations
+                        </a>
+                        <a href="{{ path('app_user_favorites') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-secondary-soft hover:text-secondary-dark">
+                            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-secondary-soft text-secondary">{{ icon.icon('heart', 'h-4 w-4') }}</span> Favorite events
+                        </a>
+                        <a href="{{ path('app_event_index') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700">
+                            <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">{{ icon.icon('search', 'h-4 w-4') }}</span> Discover events
+                        </a>
+                        {% if is_granted('ROLE_ADMIN') %}
+                            <a href="{{ path('app_admin_dashboard') }}" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-ink">
+                                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-600">{{ icon.icon('shield', 'h-4 w-4') }}</span> Admin panel
+                            </a>
+                        {% endif %}
+                    </nav>
+                </div>
+            </aside>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% import 'components/_icon.html.twig' as icon %}
+
+{% block title %}Event categories — Eventify{% endblock %}
+
+{% block body %}
+    <section class="relative overflow-hidden border-b border-slate-100 bg-white">
+        <div class="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl" aria-hidden="true"></div>
+        <div class="absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-secondary/10 blur-3xl" aria-hidden="true"></div>
+        <div class="container-page relative py-10 lg:py-14">
+            <nav class="flex items-center gap-1.5 text-sm text-slate-500" aria-label="Breadcrumb">
+                <a href="{{ path('app_home') }}" class="transition hover:text-primary">Home</a>
+                {{ icon.icon('chevron-right', 'h-4 w-4 text-slate-300') }}
+                <span class="font-medium text-ink">Categories</span>
+            </nav>
+            <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Browse event categories</h1>
+            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500 sm:text-base">From live music to business conferences — pick a category and discover events built around what you love.</p>
+        </div>
+    </section>
+
+    <div class="container-page py-10 lg:py-14">
+        {% if categories is not empty %}
+            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {% for item in categories %}
+                    <a href="{{ path('app_category_show', {'id': item.category.id}) }}" class="card group flex h-full flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-xl hover:shadow-slate-200/70">
+                        <div class="relative isolate aspect-[16/9] overflow-hidden bg-gradient-to-br from-primary/25 via-primary-soft to-secondary/20">
+                            {% if item.category.image %}
+                                <img src="{{ asset('uploads/categories/' ~ item.category.image) }}" alt="{{ item.category.name }}" class="absolute inset-0 z-10 block h-full w-full object-cover transition duration-500 group-hover:scale-105">
+                            {% else %}
+                                <div class="flex h-full w-full items-center justify-center text-primary/60 transition duration-500 group-hover:scale-110">{{ icon.icon('folder', 'h-14 w-14') }}</div>
+                            {% endif %}
+                            <span class="absolute left-4 top-4 badge bg-white/95 text-primary shadow-sm backdrop-blur">{{ item.event_count }} {{ item.event_count == 1 ? 'event' : 'events' }}</span>
+                        </div>
+                        <div class="flex flex-1 flex-col p-6">
+                            <h2 class="text-lg font-extrabold tracking-tight text-ink transition group-hover:text-primary">{{ item.category.name }}</h2>
+                            <p class="mt-2 flex-1 text-sm leading-relaxed text-slate-500">{{ item.category.description ? item.category.description|slice(0, 130) ~ (item.category.description|length > 130 ? '…') : 'Explore all events in this category.' }}</p>
+                            <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-all group-hover:gap-2.5">Explore events {{ icon.icon('arrow-right', 'h-4 w-4') }}</span>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            {% include 'components/_empty_state.html.twig' with {
+                'title': 'No categories yet',
+                'message': 'Event categories will appear here once they are created.',
+                'action_url': is_granted('ROLE_ADMIN') ? path('app_admin_category_new') : null,
+                'action_label': 'Create a category',
+                'iconName': 'folder'
+            } %}
+        {% endif %}
+    </div>
+{% endblock %}

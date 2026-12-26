@@ -1,0 +1,73 @@
+{% use "form_div_layout.html.twig" %}
+
+{% block form_row %}
+    <div class="mb-5">
+        {{ form_label(form) }}
+        {{ form_widget(form) }}
+        {{ form_help(form) }}
+        {{ form_errors(form) }}
+    </div>
+{% endblock %}
+
+{% block form_label %}
+    {% if label is not same as(false) %}
+        <label for="{{ id }}" class="mb-1.5 block text-sm font-medium {{ label_attr.class|default('text-ink') }}">
+            {{ label }}{% if required %}<span class="ml-0.5 text-danger" aria-hidden="true">*</span>{% endif %}
+        </label>
+    {% endif %}
+{% endblock %}
+
+{% block form_widget_simple %}
+    {% set attr = attr|merge({'class': (attr.class|default('') ~ ' input')|trim}) %}
+    {{ parent() }}
+{% endblock %}
+
+{% block textarea_widget %}
+    {% set attr = attr|merge({'class': (attr.class|default('') ~ ' input min-h-28')|trim}) %}
+    <textarea {{ block('widget_attributes') }}>{{ value }}</textarea>
+{% endblock %}
+
+{% block choice_widget_collapsed %}
+    {% set attr = attr|merge({'class': (attr.class|default('') ~ ' input')|trim}) %}
+    {{ parent() }}
+{% endblock %}
+
+{% block file_widget %}
+    {% set attr = attr|merge({'class': (attr.class|default('') ~ ' block w-full cursor-pointer rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-4 py-3 text-sm text-slate-500 transition file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-primary-soft file:px-4 file:py-2 file:text-sm file:font-semibold file:text-primary hover:border-primary/40 hover:bg-primary-soft/40 focus:outline-none focus:ring-2 focus:ring-primary/20')|trim}) %}
+    <input type="file" {{ block('widget_attributes') }}{% if multiple|default(false) %} multiple="multiple"{% endif %}>
+{% endblock %}
+
+{% block checkbox_row %}
+    <div class="mb-5">
+        <div class="flex items-start gap-2.5">
+            {{ form_widget(form) }}
+            {{ form_label(form) }}
+        </div>
+        {{ form_help(form) }}
+        {{ form_errors(form) }}
+    </div>
+{% endblock %}
+
+{% block checkbox_widget %}
+    <input type="checkbox" {{ block('widget_attributes') }}{% if value is defined and value is not null %} value="{{ value }}"{% endif %}{% if checked %} checked="checked"{% endif %} class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-primary accent-primary focus:ring-2 focus:ring-primary/30">
+{% endblock %}
+
+{% block checkbox_label %}
+    <label for="{{ id }}" class="text-sm leading-6 text-slate-600">{{ label }}</label>
+{% endblock %}
+
+{% block form_errors %}
+    {% if errors|length > 0 %}
+        <ul class="mt-2 space-y-1.5 text-sm font-medium text-danger">
+            {% for error in errors %}
+                <li>{{ error.message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+{% endblock %}
+
+{% block form_help %}
+    {% if help is not empty %}
+        <p class="mt-1.5 text-xs leading-relaxed text-slate-500">{{ help }}</p>
+    {% endif %}
+{% endblock %}

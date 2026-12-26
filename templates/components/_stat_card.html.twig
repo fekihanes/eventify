@@ -1,0 +1,20 @@
+{% import 'components/_icon.html.twig' as icon %}
+{% set tones = {
+    'primary': {'bg': 'bg-primary-soft', 'text': 'text-primary'},
+    'secondary': {'bg': 'bg-secondary-soft', 'text': 'text-secondary'},
+    'success': {'bg': 'bg-emerald-50', 'text': 'text-emerald-600'},
+    'sky': {'bg': 'bg-sky-50', 'text': 'text-sky-600'}
+} %}
+{% set tone = tones[tone|default('primary')] ?? tones['primary'] %}
+<div class="card flex items-center gap-4 p-5">
+    <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl {{ tone.bg }} {{ tone.text }}">
+        {{ icon.icon(iconName|default('chart'), 'h-6 w-6') }}
+    </div>
+    <div class="min-w-0">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{{ label }}</p>
+        <p class="mt-0.5 text-2xl font-extrabold tracking-tight text-ink">{{ value }}</p>
+        {% if hint is defined and hint %}
+            <p class="mt-0.5 truncate text-xs text-slate-500">{{ hint }}</p>
+        {% endif %}
+    </div>
+</div>

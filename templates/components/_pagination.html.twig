@@ -1,0 +1,31 @@
+{% import 'components/_icon.html.twig' as icon %}
+{% if pages is defined and pages > 1 %}
+    {% set current = page|default(1) %}
+    {% set windowStart = max(1, current - 2) %}
+    {% set windowEnd = min(pages, windowStart + 4) %}
+    {% set windowStart = max(1, windowEnd - 4) %}
+    <nav class="mt-10 flex flex-col items-center justify-between gap-4 sm:flex-row" aria-label="Pagination">
+        <p class="text-sm text-slate-500">Page <span class="font-semibold text-ink">{{ current }}</span> of {{ pages }}</p>
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+            {% if current > 1 %}
+                <a href="{{ path(route, query|merge({'page': current - 1})) }}" class="btn btn-outline btn-sm" rel="prev">{{ icon.icon('chevron-left', 'h-4 w-4') }} Previous</a>
+            {% else %}
+                <span class="btn btn-outline btn-sm pointer-events-none opacity-40">{{ icon.icon('chevron-left', 'h-4 w-4') }} Previous</span>
+            {% endif %}
+
+            {% for p in windowStart..windowEnd %}
+                {% if p == current %}
+                    <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-sm font-bold text-white shadow-sm" aria-current="page">{{ p }}</span>
+                {% else %}
+                    <a href="{{ path(route, query|merge({'page': p})) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-ink">{{ p }}</a>
+                {% endif %}
+            {% endfor %}
+
+            {% if current < pages %}
+                <a href="{{ path(route, query|merge({'page': current + 1})) }}" class="btn btn-outline btn-sm" rel="next">Next {{ icon.icon('chevron-right', 'h-4 w-4') }}</a>
+            {% else %}
+                <span class="btn btn-outline btn-sm pointer-events-none opacity-40">Next {{ icon.icon('chevron-right', 'h-4 w-4') }}</span>
+            {% endif %}
+        </div>
+    </nav>
+{% endif %}

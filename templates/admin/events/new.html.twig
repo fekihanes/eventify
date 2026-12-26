@@ -1,0 +1,23 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% import 'components/_icon.html.twig' as icon %}
+
+{% block admin_title %}Create event{% endblock %}
+{% block admin_subtitle %}Publish a new event with its schedule, location, pricing, capacity and gallery images.{% endblock %}
+
+{% block admin_actions %}
+    <a href="{{ path('app_admin_event_index') }}" class="btn btn-outline btn-sm">{{ icon.icon('chevron-left', 'h-4 w-4') }} Back to events</a>
+{% endblock %}
+
+{% block admin_content %}
+    <div class="card p-6 sm:p-8">
+        <div class="flex items-start gap-3">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary">{{ icon.icon('calendar', 'h-5 w-5') }}</span>
+            <div>
+                <h2 class="text-xl font-extrabold tracking-tight text-ink">Event information</h2>
+                <p class="mt-1 text-sm text-slate-500">Fields marked with <span class="text-danger">*</span> are required. The event is published immediately.</p>
+            </div>
+        </div>
+        {% include 'admin/events/_form.html.twig' with {'form': form, 'submitLabel': 'Create event'} %}
+    </div>
+{% endblock %}

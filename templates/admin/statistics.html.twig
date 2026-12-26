@@ -1,0 +1,149 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% import 'components/_icon.html.twig' as icon %}
+
+{% block admin_title %}Statistics{% endblock %}
+{% block admin_subtitle %}Real-time analytics computed from events, users and registrations in the database.{% endblock %}
+
+{% block admin_actions %}
+    <a href="{{ path('app_admin_dashboard') }}" class="btn btn-outline btn-sm">{{ icon.icon('home', 'h-4 w-4') }} Dashboard</a>
+    <a href="{{ path('app_admin_event_new') }}" class="btn btn-primary btn-sm">{{ icon.icon('plus', 'h-4 w-4') }} New event</a>
+{% endblock %}
+
+{% block admin_content %}
+    {% set totals = data.totals %}
+    {% set charts = data.charts %}
+
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        {% include 'components/_stat_card.html.twig' with {'label': 'Users', 'value': totals.users, 'iconName': 'users', 'tone': 'primary'} %}
+        {% include 'components/_stat_card.html.twig' with {'label': 'Events', 'value': totals.events, 'iconName': 'calendar', 'tone': 'sky'} %}
+        {% include 'components/_stat_card.html.twig' with {'label': 'Upcoming', 'value': totals.upcoming_events, 'iconName': 'clock', 'tone': 'secondary'} %}
+        {% include 'components/_stat_card.html.twig' with {'label': 'Categories', 'value': totals.categories, 'iconName': 'folder', 'tone': 'sky'} %}
+        {% include 'components/_stat_card.html.twig' with {'label': 'Registrations', 'value': totals.registrations, 'iconName': 'ticket', 'tone': 'success'} %}
+    </div>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+        <div class="card p-5 lg:col-span-2">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-extrabold text-ink">Registrations per month</h2>
+                    <p class="mt-0.5 text-xs text-slate-500">Confirmed registrations over the last 12 months</p>
+                </div>
+                <span class="badge bg-primary-soft text-primary">{{ totals.registrations }} total confirmed</span>
+            </div>
+            <div class="relative mt-5 h-80">
+                <canvas id="chart-registrations-month" aria-label="Line chart of registrations per month" role="img"></canvas>
+            </div>
+        </div>
+
+        <div class="card p-5">
+            <div>
+                <h2 class="text-base font-extrabold text-ink">Events per category</h2>
+                <p class="mt-0.5 text-xs text-slate-500">How events are distributed across categories</p>
+            </div>
+            <div class="relative mt-5 h-80">
+                <canvas id="chart-events-category" aria-label="Bar chart of events per category" role="img"></canvas>
+            </div>
+        </div>
+
+        <div class="card p-5">
+            <div>
+                <h2 class="text-base font-extrabold text-ink">Registration distribution</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Confirmed registrations by event category</p>
+            </div>
+            <div class="relative mt-5 h-80">
+                <canvas id="chart-registrations-category" aria-label="Doughnut chart of registration distribution by category" role="img"></canvas>
+            </div>
+        </div>
+
+        <div class="card p-5 lg:col-span-2">
+            <div>
+                <h2 class="text-base font-extrabold text-ink">Most popular events</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Top events ranked by confirmed registrations</p>
+            </div>
+            <div class="relative mt-5 h-80">
+                <canvas id="chart-popular-events" aria-label="Horizontal bar chart of most popular events" role="img"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+        <section class="card overflow-hidden">
+            <div class="border-b border-slate-100 px-5 py-4">
+                <h2 class="text-base font-extrabold text-ink">Popular events breakdown</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Registrations, capacity and fill rate per event</p>
+            </div>
+            {% if data.popularEvents is not empty %}
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="table-header">
+                            <tr>
+                                <th class="px-5 py-3 font-semibold">Event</th>
+                                <th class="px-5 py-3 font-semibold">Category</th>
+                                <th class="px-5 py-3 text-right font-semibold">Booked</th>
+                                <th class="px-5 py-3 text-right font-semibold">Capacity</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            {% for event in data.popularEvents %}
+                                <tr class="transition hover:bg-slate-50/70">
+                                    <td class="table-cell font-semibold text-ink">
+                                        <a href="{{ path('app_event_show', {'id': event.id}) }}" class="transition hover:text-primary">{{ event.title }}</a>
+                                    </td>
+                                    <td class="table-cell">{{ event.category ? event.category.name : '—' }}</td>
+                                    <td class="table-cell text-right font-bold text-primary">{{ event.confirmedRegistrationsCount }}</td>
+                                    <td class="table-cell text-right">{{ event.capacity }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="px-5 py-10 text-center text-sm text-slate-500">No registration data yet.</div>
+            {% endif %}
+        </section>
+
+        <section class="card overflow-hidden">
+            <div class="border-b border-slate-100 px-5 py-4">
+                <h2 class="text-base font-extrabold text-ink">Registrations by category</h2>
+                <p class="mt-0.5 text-xs text-slate-500">Share of confirmed registrations per category</p>
+            </div>
+            {% if charts.registrationsPerCategory.labels is not empty %}
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="table-header">
+                            <tr>
+                                <th class="px-5 py-3 font-semibold">Category</th>
+                                <th class="px-5 py-3 text-right font-semibold">Registrations</th>
+                                <th class="px-5 py-3 text-right font-semibold">Share</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            {% set totalForShare = max(1, totals.registrations) %}
+                            {% for i, label in charts.registrationsPerCategory.labels %}
+                                {% set count = charts.registrationsPerCategory.data[i] %}
+                                <tr class="transition hover:bg-slate-50/70">
+                                    <td class="table-cell font-semibold text-ink">{{ label }}</td>
+                                    <td class="table-cell text-right font-bold text-ink">{{ count }}</td>
+                                    <td class="table-cell text-right">
+                                        <span class="badge bg-primary-soft text-primary">{{ (count / totalForShare * 100)|number_format(1) }}%</span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="px-5 py-10 text-center text-sm text-slate-500">No registration data yet.</div>
+            {% endif %}
+        </section>
+    </div>
+
+    <script type="application/json" id="chart-data">{{ charts|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_AMP') b-or constant('JSON_HEX_QUOT'))|raw }}</script>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/chart.umd.min.js') }}" defer></script>
+    <script src="{{ asset('js/charts.js') }}" defer></script>
+{% endblock %}

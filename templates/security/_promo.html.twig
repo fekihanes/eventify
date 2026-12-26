@@ -1,0 +1,33 @@
+{% import 'components/_icon.html.twig' as icon %}
+<div class="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-primary via-primary-dark to-ink p-10 text-white lg:flex">
+    <div class="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-secondary/30 blur-3xl" aria-hidden="true"></div>
+    <div class="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-primary-light/30 blur-3xl" aria-hidden="true"></div>
+    <div class="relative">
+        <a href="{{ path('app_home') }}" class="inline-flex items-center gap-2.5" aria-label="Eventify home">
+            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15 text-white ring-1 ring-white/25 backdrop-blur">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M7 8h10M7 12h7M7 16h4"/>
+                    <circle cx="16.5" cy="15.5" r="1.8" fill="currentColor" stroke="none"/>
+                </svg>
+            </span>
+            <span class="text-xl font-extrabold tracking-tight text-white">Eventify</span>
+        </a>
+        <h2 class="mt-12 max-w-sm text-3xl font-extrabold leading-tight tracking-tight">{{ promoTitle|default('Your next experience is one login away.') }}</h2>
+        <p class="mt-4 max-w-sm text-sm leading-relaxed text-purple-100">{{ promoText|default('Discover events, save favorites and book your place in seconds.') }}</p>
+        <ul class="mt-8 space-y-3.5 text-sm text-purple-50">
+            <li class="flex items-center gap-3">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/15">{{ icon.icon('check', 'h-4 w-4') }}</span>
+                Save events to your favorites with one tap
+            </li>
+            <li class="flex items-center gap-3">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/15">{{ icon.icon('check', 'h-4 w-4') }}</span>
+                Register instantly and see live places available
+            </li>
+            <li class="flex items-center gap-3">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/15">{{ icon.icon('check', 'h-4 w-4') }}</span>
+                Manage all your registrations in one dashboard
+            </li>
+        </ul>
+    </div>
+    <p class="relative mt-10 text-xs text-purple-200">Secure authentication powered by Symfony Security.</p>
+</div>

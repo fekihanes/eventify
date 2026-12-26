@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% import 'components/_icon.html.twig' as icon %}
+
+{% block title %}Create your account — Eventify{% endblock %}
+
+{% block body %}
+    <div class="container-page py-10 lg:py-16">
+        <div class="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] border border-slate-100 bg-white shadow-float lg:grid-cols-2">
+            {% include 'security/_promo.html.twig' with {
+                'promoTitle': 'Join Eventify and never miss out.',
+                'promoText': 'Create a free account to discover events you will love, save favorites and reserve your place in seconds.'
+            } %}
+
+            <div class="p-7 sm:p-10 lg:p-12">
+                <div class="lg:hidden">
+                    <a href="{{ path('app_home') }}" class="inline-flex items-center gap-2 text-ink">
+                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-secondary text-white">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 8h10M7 12h7M7 16h4"/><circle cx="16.5" cy="15.5" r="1.8" fill="currentColor" stroke="none"/></svg>
+                        </span>
+                        <span class="text-lg font-extrabold tracking-tight">Eventify</span>
+                    </a>
+                </div>
+                <span class="badge mt-6 bg-secondary-soft text-secondary lg:mt-0">{{ icon.icon('sparkles', 'h-3.5 w-3.5') }} Free forever</span>
+                <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-ink">Create your account</h1>
+                <p class="mt-2 text-sm leading-relaxed text-slate-500">It only takes a minute to start discovering events.</p>
+
+                {{ form_start(registrationForm, {'attr': {'class': 'mt-6', 'novalidate': 'novalidate'}}) }}
+                    {{ form_errors(registrationForm) }}
+                    <div class="grid gap-x-4 sm:grid-cols-2">
+                        {{ form_row(registrationForm.firstName) }}
+                        {{ form_row(registrationForm.lastName) }}
+                    </div>
+                    {{ form_row(registrationForm.email) }}
+                    {{ form_row(registrationForm.plainPassword) }}
+                    {{ form_row(registrationForm.agreeTerms) }}
+                    <button type="submit" class="btn btn-primary btn-lg w-full">Create my account {{ icon.icon('arrow-right', 'h-4 w-4') }}</button>
+                {{ form_end(registrationForm) }}
+
+                <p class="mt-7 text-center text-sm text-slate-500">
+                    Already have an account?
+                    <a href="{{ path('app_login') }}" class="font-semibold text-primary transition hover:text-primary-dark">Log in instead</a>
+                </p>
+            </div>
+        </div>
+    </div>
+{% endblock %}

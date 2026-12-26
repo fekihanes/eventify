@@ -1,0 +1,94 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% import 'components/_icon.html.twig' as icon %}
+
+{% block admin_title %}Manage registrations{% endblock %}
+{% block admin_subtitle %}{{ confirmedTotal }} confirmed {{ confirmedTotal == 1 ? 'registration' : 'registrations' }} across all events. Favorites without a booking are listed as favorite-only.{% endblock %}
+
+{% block admin_content %}
+    <div class="mb-6 flex flex-wrap items-center gap-2">
+        {% set tabs = [
+            {'key': 'all', 'label': 'All entries'},
+            {'key': 'confirmed', 'label': 'Confirmed registrations'},
+            {'key': 'favorite', 'label': 'Favorite only'}
+        ] %}
+        {% for tab in tabs %}
+            <a href="{{ path('app_admin_registration_index', {'status': tab.key}) }}" class="rounded-xl px-4 py-2 text-sm font-semibold transition {{ status == tab.key ? 'bg-primary text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-600 hover:border-primary/30 hover:text-ink' }}">{{ tab.label }}</a>
+        {% endfor %}
+    </div>
+
+    <div class="card overflow-hidden">
+        {% if registrations is not empty %}
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[880px] text-left">
+                    <thead class="table-header">
+                        <tr>
+                            <th class="px-5 py-3.5 font-semibold">Attendee</th>
+                            <th class="px-5 py-3.5 font-semibold">Event</th>
+                            <th class="px-5 py-3.5 font-semibold">Status</th>
+                            <th class="px-5 py-3.5 font-semibold">Registered on</th>
+                            <th class="px-5 py-3.5 text-right font-semibold">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for registration in registrations %}
+                            {% set event = registration.event %}
+                            <tr class="transition hover:bg-slate-50/70">
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center gap-3">
+                                        {% include 'components/_avatar.html.twig' with {'account': registration.user, 'size': 'sm'} only %}
+                                        <div class="min-w-0">
+                                            <p class="truncate text-sm font-bold text-ink">{{ registration.user.fullName }}</p>
+                                            <p class="truncate text-xs text-slate-500">{{ registration.user.email }}</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-5 py-4">
+                                    <a href="{{ path('app_event_show', {'id': event.id}) }}" class="block max-w-[240px] truncate text-sm font-bold text-ink transition hover:text-primary" title="{{ event.title }}">{{ event.title }}</a>
+                                    <p class="mt-0.5 text-xs text-slate-500">{{ event.startDate|date('D, M j, Y · g:i A') }}</p>
+                                </td>
+                                <td class="px-5 py-4">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        {% if registration.isRegistered %}
+                                            <span class="badge bg-emerald-50 text-emerald-700">{{ icon.icon('check', 'h-3.5 w-3.5') }} Confirmed</span>
+                                        {% else %}
+                                            <span class="badge bg-slate-100 text-slate-600">Favorite only</span>
+                                        {% endif %}
+                                        {% if registration.isFavorite %}
+                                            <span class="badge bg-secondary-soft text-secondary-dark" title="Saved in favorites">{{ icon.icon('heart-filled', 'h-3.5 w-3.5') }} Favorite</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td class="px-5 py-4 text-sm text-slate-600">
+                                    {{ registration.registeredAt ? registration.registeredAt|date('M j, Y · g:i A') : '—' }}
+                                </td>
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center justify-end gap-1.5">
+                                        <a href="{{ path('app_event_show', {'id': event.id}) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-ink" title="View event" aria-label="View {{ event.title }}">{{ icon.icon('eye', 'h-4 w-4') }}</a>
+                                        <form method="post" action="{{ path('app_admin_registration_delete', {'id': registration.id}) }}" data-confirm="Remove {{ registration.user.fullName }}'s entry for &quot;{{ event.title }}&quot;? This frees a place if it was confirmed.">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete-registration-' ~ registration.id) }}">
+                                            <button type="submit" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-red-500 transition hover:bg-red-50 hover:text-red-600" title="Remove entry" aria-label="Remove registration of {{ registration.user.fullName }}">{{ icon.icon('trash', 'h-4 w-4') }}</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="p-6">
+                {% include 'components/_empty_state.html.twig' with {
+                    'title': 'No entries found',
+                    'message': status == 'favorite' ? 'No favorite-only entries exist. Every favorite currently belongs to a confirmed registration.' : (status == 'confirmed' ? 'No confirmed registrations yet. They will appear here as soon as attendees book events.' : 'No registrations or favorites have been recorded yet.'),
+                    'action_url': path('app_admin_registration_index'),
+                    'action_label': 'Show all entries',
+                    'iconName': 'ticket'
+                } %}
+            </div>
+        {% endif %}
+    </div>
+    {% if registrations|length >= 200 %}
+        <p class="mt-4 text-xs text-slate-500">Showing the 200 most recent entries. Use the filters above to narrow the list by status.</p>
+    {% endif %}
+{% endblock %}

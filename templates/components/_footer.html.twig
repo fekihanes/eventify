@@ -1,0 +1,58 @@
+{% import 'components/_icon.html.twig' as icon %}
+<footer class="mt-auto bg-ink text-slate-300">
+    <div class="container-page grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
+        <div class="lg:col-span-2">
+            <a href="{{ path('app_home') }}" class="inline-flex items-center gap-2.5" aria-label="Eventify home">
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-secondary text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M7 8h10M7 12h7M7 16h4"/>
+                        <circle cx="16.5" cy="15.5" r="1.8" fill="currentColor" stroke="none"/>
+                    </svg>
+                </span>
+                <span class="text-xl font-extrabold tracking-tight text-white">Event<span class="text-primary-light">ify</span></span>
+            </a>
+            <p class="mt-4 max-w-md text-sm leading-relaxed text-slate-400">
+                Discover memorable experiences, save your favorites and reserve your place at the best events around you.
+            </p>
+            <div class="mt-6 flex flex-wrap gap-2">
+                <span class="badge bg-white/10 text-slate-200">Concerts</span>
+                <span class="badge bg-white/10 text-slate-200">Conferences</span>
+                <span class="badge bg-white/10 text-slate-200">Workshops</span>
+                <span class="badge bg-white/10 text-slate-200">Festivals</span>
+            </div>
+        </div>
+        <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-white">Explore</h3>
+            <ul class="mt-4 space-y-3 text-sm">
+                <li><a href="{{ path('app_home') }}" class="transition hover:text-white">Home</a></li>
+                <li><a href="{{ path('app_event_index') }}" class="transition hover:text-white">All events</a></li>
+                <li><a href="{{ path('app_event_index', {'time': 'upcoming'}) }}" class="transition hover:text-white">Upcoming events</a></li>
+                <li><a href="{{ path('app_category_index') }}" class="transition hover:text-white">Browse categories</a></li>
+            </ul>
+        </div>
+        <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-white">Account</h3>
+            <ul class="mt-4 space-y-3 text-sm">
+                {% if app.user %}
+                    <li><a href="{{ path('app_user_dashboard') }}" class="transition hover:text-white">My dashboard</a></li>
+                    <li><a href="{{ path('app_user_registrations') }}" class="transition hover:text-white">My registrations</a></li>
+                    <li><a href="{{ path('app_user_favorites') }}" class="transition hover:text-white">My favorites</a></li>
+                    <li><a href="{{ path('app_user_profile') }}" class="transition hover:text-white">My profile</a></li>
+                    {% if is_granted('ROLE_ADMIN') %}
+                        <li><a href="{{ path('app_admin_dashboard') }}" class="transition hover:text-white">Admin dashboard</a></li>
+                    {% endif %}
+                {% else %}
+                    <li><a href="{{ path('app_login') }}" class="transition hover:text-white">Log in</a></li>
+                    <li><a href="{{ path('app_register') }}" class="transition hover:text-white">Create an account</a></li>
+                    <li><a href="{{ path('app_event_index') }}" class="transition hover:text-white">Find events</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+    <div class="border-t border-white/10">
+        <div class="container-page flex flex-col items-center justify-between gap-3 py-5 text-xs text-slate-400 sm:flex-row">
+            <p>&copy; {{ 'now'|date('Y') }} Eventify. All rights reserved.</p>
+            <p class="flex items-center gap-1.5">{{ icon.icon('sparkles', 'h-3.5 w-3.5 text-secondary') }} Made for unforgettable events.</p>
+        </div>
+    </div>
+</footer>

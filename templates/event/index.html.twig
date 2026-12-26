@@ -1,0 +1,120 @@
+{% extends 'base.html.twig' %}
+
+{% import 'components/_icon.html.twig' as icon %}
+
+{% block title %}Discover events — Eventify{% endblock %}
+
+{% block body %}
+    <section class="relative overflow-hidden border-b border-slate-100 bg-white">
+        <div class="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/10 blur-3xl" aria-hidden="true"></div>
+        <div class="absolute -bottom-32 left-1/4 h-64 w-64 rounded-full bg-secondary/10 blur-3xl" aria-hidden="true"></div>
+        <div class="container-page relative py-10 lg:py-14">
+            <nav class="flex items-center gap-1.5 text-sm text-slate-500" aria-label="Breadcrumb">
+                <a href="{{ path('app_home') }}" class="transition hover:text-primary">Home</a>
+                {{ icon.icon('chevron-right', 'h-4 w-4 text-slate-300') }}
+                <span class="font-medium text-ink">Events</span>
+            </nav>
+            <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Discover events</h1>
+            <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500 sm:text-base">Search by keyword, filter by category, date or price, and find the experience that fits your plans.</p>
+        </div>
+    </section>
+
+    <div class="container-page py-10 lg:py-12">
+        <div class="grid items-start gap-8 lg:grid-cols-[280px_1fr]">
+            <aside>
+                <form action="{{ path('app_event_index') }}" method="get" class="card p-5 lg:sticky lg:top-24">
+                    <div class="mb-5 flex items-center gap-2 text-base font-bold text-ink">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-soft text-primary">{{ icon.icon('filter', 'h-4 w-4') }}</span>
+                        Filter events
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="filter-q" class="label">Keyword</label>
+                        <div class="relative">
+                            <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">{{ icon.icon('search', 'h-4 w-4') }}</span>
+                            <input id="filter-q" type="search" name="q" value="{{ filters.q }}" placeholder="Title, venue, city..." class="input pl-10">
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="filter-category" class="label">Category</label>
+                        <select id="filter-category" name="category" class="input">
+                            <option value="">All categories</option>
+                            {% for category in categories %}
+                                <option value="{{ category.id }}" {{ filters.category == category.id ? 'selected' }}>{{ category.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="filter-time" class="label">When</label>
+                        <select id="filter-time" name="time" class="input">
+                            <option value="upcoming" {{ filters.time == 'upcoming' ? 'selected' }}>Upcoming events</option>
+                            <option value="past" {{ filters.time == 'past' ? 'selected' }}>Past events</option>
+                            <option value="all" {{ filters.time == 'all' ? 'selected' }}>All dates</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4 grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="filter-date-from" class="label">From</label>
+                            <input id="filter-date-from" type="date" name="date_from" value="{{ filters.date_from }}" class="input px-3">
+                        </div>
+                        <div>
+                            <label for="filter-date-to" class="label">To</label>
+                            <input id="filter-date-to" type="date" name="date_to" value="{{ filters.date_to }}" class="input px-3">
+                        </div>
+                    </div>
+
+                    <div class="mb-5 grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="filter-min-price" class="label">Min price (DNT)</label>
+                            <input id="filter-min-price" type="number" name="min_price" min="0" step="0.01" value="{{ filters.min_price ?? '' }}" placeholder="0" class="input px-3">
+                        </div>
+                        <div>
+                            <label for="filter-max-price" class="label">Max price (DNT)</label>
+                            <input id="filter-max-price" type="number" name="max_price" min="0" step="0.01" value="{{ filters.max_price ?? '' }}" placeholder="Any" class="input px-3">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-full">{{ icon.icon('search', 'h-4 w-4') }} Apply filters</button>
+                    <a href="{{ path('app_event_index') }}" class="btn btn-ghost mt-2 w-full">Reset filters</a>
+                </form>
+            </aside>
+
+            <div class="min-w-0">
+                <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+                    <p class="text-sm text-slate-500">
+                        <span class="font-bold text-ink">{{ total }}</span> {{ total == 1 ? 'event' : 'events' }} found
+                        {% if filters.time == 'past' %}<span class="badge ml-1 bg-slate-100 text-slate-600">Past events</span>{% endif %}
+                    </p>
+                    {% if filters.q or filters.category or filters.date_from or filters.date_to or filters.min_price is not null or filters.max_price is not null %}
+                        <span class="badge bg-primary-soft text-primary">{{ icon.icon('filter', 'h-3.5 w-3.5') }} Filters active</span>
+                    {% endif %}
+                </div>
+
+                {% if events is not empty %}
+                    <div class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                        {% for event in events %}
+                            {% include 'components/_event_card.html.twig' with {'event': event, 'flags': flags} %}
+                        {% endfor %}
+                    </div>
+                    {% include 'components/_pagination.html.twig' with {
+                        'page': page,
+                        'pages': pages,
+                        'route': pagination_route,
+                        'query': pagination_query
+                    } %}
+                {% else %}
+                    {% include 'components/_empty_state.html.twig' with {
+                        'title': 'No events match your filters',
+                        'message': 'Try a different keyword, widen your date range or reset the filters to see everything.',
+                        'action_url': path('app_event_index'),
+                        'action_label': 'Reset filters',
+                        'iconName': 'search'
+                    } %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

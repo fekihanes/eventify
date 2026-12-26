@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+
+{% import 'components/_icon.html.twig' as icon %}
+
+{% block title %}Log in — Eventify{% endblock %}
+
+{% block body %}
+    <div class="container-page py-10 lg:py-16">
+        <div class="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] border border-slate-100 bg-white shadow-float lg:grid-cols-2">
+            {% include 'security/_promo.html.twig' with {
+                'promoTitle': 'Welcome back to Eventify.',
+                'promoText': 'Log in to book your next event, manage registrations and keep your favorite events close.'
+            } %}
+
+            <div class="p-7 sm:p-10 lg:p-12">
+                <div class="lg:hidden">
+                    <a href="{{ path('app_home') }}" class="inline-flex items-center gap-2 text-ink">
+                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-secondary text-white">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 8h10M7 12h7M7 16h4"/><circle cx="16.5" cy="15.5" r="1.8" fill="currentColor" stroke="none"/></svg>
+                        </span>
+                        <span class="text-lg font-extrabold tracking-tight">Eventify</span>
+                    </a>
+                </div>
+                <span class="badge mt-6 bg-primary-soft text-primary lg:mt-0">{{ icon.icon('lock', 'h-3.5 w-3.5') }} Secure login</span>
+                <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-ink">Log in to your account</h1>
+                <p class="mt-2 text-sm leading-relaxed text-slate-500">Use the email address and password you registered with.</p>
+
+                {% if error %}
+                    <div class="mt-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm font-medium text-red-700" role="alert">
+                        <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">{{ icon.icon('alert', 'h-3.5 w-3.5') }}</span>
+                        <span>{{ error.messageKey }}</span>
+                    </div>
+                {% endif %}
+
+                <form method="post" action="{{ path('app_login') }}" class="mt-6">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+                    <div class="mb-5">
+                        <label for="username" class="label">Email address</label>
+                        <div class="relative">
+                            <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">{{ icon.icon('mail', 'h-4 w-4') }}</span>
+                            <input type="email" id="username" name="_username" value="{{ last_username }}" class="input pl-10" placeholder="you@example.com" autocomplete="email" required autofocus>
+                        </div>
+                    </div>
+                    <div class="mb-6">
+                        <label for="password" class="label">Password</label>
+                        <div class="relative">
+                            <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">{{ icon.icon('lock', 'h-4 w-4') }}</span>
+                            <input type="password" id="password" name="_password" class="input pl-10" placeholder="Enter your password" autocomplete="current-password" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg w-full">Log in {{ icon.icon('arrow-right', 'h-4 w-4') }}</button>
+                </form>
+
+                <p class="mt-7 text-center text-sm text-slate-500">
+                    Don't have an account yet?
+                    <a href="{{ path('app_register') }}" class="font-semibold text-primary transition hover:text-primary-dark">Create one for free</a>
+                </p>
+            </div>
+        </div>
+    </div>
+{% endblock %}

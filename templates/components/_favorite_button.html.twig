@@ -1,0 +1,17 @@
+{% import 'components/_icon.html.twig' as icon %}
+{% set reloadUnfavorite = reload_on_unfavorite|default(false) %}
+<form method="post" action="{{ path('app_event_favorite', {'id': event.id}) }}" data-favorite-form data-favorite="{{ isFavorite ? '1' : '0' }}" class="{{ formClass|default('relative z-10') }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('event-favorite-' ~ event.id) }}">
+    {% if variant|default('icon') == 'full' %}
+        <button type="submit" data-favorite-button{% if reloadUnfavorite %} data-reload-on-unfavorite="1"{% endif %} aria-pressed="{{ isFavorite ? 'true' : 'false' }}" aria-label="{{ isFavorite ? 'Remove from favorites' : 'Add to favorites' }}" class="btn w-full border {{ isFavorite ? 'border-secondary/30 bg-secondary-soft text-secondary-dark hover:bg-orange-100' : 'border-slate-200 bg-white text-slate-700 hover:border-secondary/30 hover:bg-secondary-soft hover:text-secondary-dark' }} focus:ring-secondary/30">
+            <span data-favorite-on class="{{ isFavorite ? '' : 'hidden' }}">{{ icon.icon('heart-filled', 'h-5 w-5') }}</span>
+            <span data-favorite-off class="{{ isFavorite ? 'hidden' : '' }}">{{ icon.icon('heart', 'h-5 w-5') }}</span>
+            <span data-favorite-label>{{ isFavorite ? 'Saved to favorites' : 'Add to favorites' }}</span>
+        </button>
+    {% else %}
+        <button type="submit" data-favorite-button{% if reloadUnfavorite %} data-reload-on-unfavorite="1"{% endif %} aria-pressed="{{ isFavorite ? 'true' : 'false' }}" aria-label="{{ isFavorite ? 'Remove from favorites' : 'Add to favorites' }}" title="{{ isFavorite ? 'Remove from favorites' : 'Add to favorites' }}" class="flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-slate-500 shadow-sm backdrop-blur transition hover:scale-105 hover:text-secondary focus:outline-none focus:ring-2 focus:ring-primary/40">
+            <span data-favorite-on class="{{ isFavorite ? '' : 'hidden' }} text-secondary">{{ icon.icon('heart-filled', 'h-[18px] w-[18px]') }}</span>
+            <span data-favorite-off class="{{ isFavorite ? 'hidden' : '' }}">{{ icon.icon('heart', 'h-[18px] w-[18px]') }}</span>
+        </button>
+    {% endif %}
+</form>

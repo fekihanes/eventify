@@ -1,0 +1,58 @@
+{% import 'components/_icon.html.twig' as icon %}
+
+{{ form_start(form, {'attr': {'class': 'mt-6'}}) }}
+    {{ form_errors(form) }}
+
+    <div class="space-y-8">
+        <section>
+            <h3 class="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-400">
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-primary-soft text-primary">{{ icon.icon('calendar', 'h-4 w-4') }}</span>
+                Event details
+            </h3>
+            <div class="mt-4">
+                {{ form_row(form.title) }}
+                {{ form_row(form.category) }}
+                {{ form_row(form.description) }}
+            </div>
+        </section>
+
+        <section class="border-t border-slate-100 pt-7">
+            <h3 class="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-400">
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-secondary-soft text-secondary">{{ icon.icon('map-pin', 'h-4 w-4') }}</span>
+                Date &amp; location
+            </h3>
+            <div class="mt-4 grid gap-x-4 sm:grid-cols-2">
+                {{ form_row(form.startDate) }}
+                {{ form_row(form.endDate) }}
+                <div class="sm:col-span-2">{{ form_row(form.location) }}</div>
+            </div>
+        </section>
+
+        <section class="border-t border-slate-100 pt-7">
+            <h3 class="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-400">
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">{{ icon.icon('ticket', 'h-4 w-4') }}</span>
+                Pricing &amp; capacity
+            </h3>
+            <div class="mt-4 grid gap-x-4 sm:grid-cols-2">
+                {{ form_row(form.price) }}
+                {{ form_row(form.capacity) }}
+            </div>
+        </section>
+
+        <section class="border-t border-slate-100 pt-7">
+            <h3 class="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-400">
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50 text-sky-600">{{ icon.icon('image', 'h-4 w-4') }}</span>
+                Gallery images
+            </h3>
+            <div class="mt-4">
+                {{ form_row(form.images) }}
+            </div>
+            <div id="event-images-preview" class="grid grid-cols-3 gap-3 sm:grid-cols-6"></div>
+        </section>
+    </div>
+
+    <div class="mt-8 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-6">
+        <button type="submit" class="btn btn-primary">{{ icon.icon('check', 'h-4 w-4') }} {{ submitLabel|default('Save event') }}</button>
+        <a href="{{ path('app_admin_event_index') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+{{ form_end(form) }}

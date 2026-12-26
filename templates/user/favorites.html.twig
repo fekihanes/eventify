@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% import 'components/_icon.html.twig' as icon %}
+
+{% block title %}My favorite events — Eventify{% endblock %}
+
+{% block body %}
+    <div class="container-page py-10 lg:py-12">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-secondary">Saved for later</p>
+                <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Favorite events</h1>
+                <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500">{{ events|length }} {{ events|length == 1 ? 'event' : 'events' }} saved. Tap the heart on any event to remove it from your favorites — your registration stays untouched.</p>
+            </div>
+            <a href="{{ path('app_event_index') }}" class="btn btn-primary shrink-0">{{ icon.icon('search', 'h-4 w-4') }} Discover more</a>
+        </div>
+
+        <div class="mt-8">
+            {% if events is not empty %}
+                <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {% for event in events %}
+                        {% include 'components/_event_card.html.twig' with {'event': event, 'flags': flags, 'reload_on_unfavorite': true} %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                {% include 'components/_empty_state.html.twig' with {
+                    'title': 'No favorite events yet',
+                    'message': 'Tap the heart icon on an event you like and it will be saved here for later. You can favorite events without registering.',
+                    'action_url': path('app_event_index'),
+                    'action_label': 'Browse events',
+                    'iconName': 'heart'
+                } %}
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

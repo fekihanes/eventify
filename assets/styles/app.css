@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+@source "../../templates/**/*.twig";
+@source "../../src/**/*.php";
+@source "../../assets/js/**/*.js";
+
+@theme {
+    --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    --color-primary: #6C4CF1;
+    --color-primary-dark: #5638D6;
+    --color-primary-light: #8B72F5;
+    --color-primary-soft: #EEEAFE;
+    --color-secondary: #F97316;
+    --color-secondary-dark: #EA580C;
+    --color-secondary-soft: #FFF1E7;
+    --color-surface: #F8FAFC;
+    --color-ink: #1E293B;
+    --color-success: #22C55E;
+    --color-danger: #EF4444;
+
+    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 30px -18px rgba(15, 23, 42, 0.18);
+    --shadow-float: 0 24px 60px -24px rgba(30, 41, 59, 0.35);
+}
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-surface font-sans text-ink antialiased;
+    }
+
+    ::selection {
+        @apply bg-primary/20 text-ink;
+    }
+}
+
+@layer components {
+    .container-page {
+        @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    }
+
+    .card {
+        @apply rounded-2xl border border-slate-100 bg-white shadow-card;
+    }
+
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .btn-primary {
+        @apply bg-primary text-white shadow-sm shadow-primary/25 hover:bg-primary-dark focus:ring-primary/40;
+    }
+
+    .btn-secondary {
+        @apply bg-secondary text-white shadow-sm shadow-secondary/25 hover:bg-secondary-dark focus:ring-secondary/40;
+    }
+
+    .btn-outline {
+        @apply border border-slate-200 bg-white text-ink hover:border-primary/30 hover:bg-primary-soft hover:text-primary focus:ring-primary/30;
+    }
+
+    .btn-ghost {
+        @apply text-slate-600 hover:bg-slate-100 hover:text-ink focus:ring-slate-300;
+    }
+
+    .btn-danger {
+        @apply bg-red-500 text-white shadow-sm shadow-red-500/20 hover:bg-red-600 focus:ring-red-400/40;
+    }
+
+    .btn-danger-soft {
+        @apply bg-red-50 text-red-600 hover:bg-red-100 focus:ring-red-300/50;
+    }
+
+    .btn-sm {
+        @apply rounded-lg px-3.5 py-2 text-xs;
+    }
+
+    .btn-lg {
+        @apply rounded-2xl px-6 py-3.5 text-base;
+    }
+
+    .input {
+        @apply block w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-ink shadow-sm transition placeholder:text-slate-400 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400;
+    }
+
+    .label {
+        @apply mb-1.5 block text-sm font-medium text-ink;
+    }
+
+    .badge {
+        @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold;
+    }
+
+    .table-header {
+        @apply bg-slate-50/80 text-left text-xs font-semibold uppercase tracking-wider text-slate-500;
+    }
+
+    .table-cell {
+        @apply px-4 py-3.5 text-sm text-slate-600 align-middle;
+    }
+
+    .nav-link {
+        @apply rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-ink;
+    }
+
+    .nav-link-active {
+        @apply bg-primary-soft text-primary hover:bg-primary-soft hover:text-primary;
+    }
+
+    .admin-link {
+        @apply flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-ink;
+    }
+
+    .admin-link-active {
+        @apply bg-primary text-white shadow-sm shadow-primary/25 hover:bg-primary hover:text-white;
+    }
+
+    .hero-grid {
+        background-image:
+            linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        background-size: 46px 46px;
+    }
+
+    .aspect-card {
+        aspect-ratio: 16 / 10;
+    }
+}

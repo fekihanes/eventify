@@ -1,0 +1,76 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% import 'components/_icon.html.twig' as icon %}
+
+{% block admin_title %}Manage categories{% endblock %}
+{% block admin_subtitle %}{{ categories|length }} {{ categories|length == 1 ? 'category' : 'categories' }} organizing the event catalogue.{% endblock %}
+
+{% block admin_actions %}
+    <a href="{{ path('app_admin_category_new') }}" class="btn btn-primary btn-sm">{{ icon.icon('plus', 'h-4 w-4') }} New category</a>
+{% endblock %}
+
+{% block admin_content %}
+    <div class="card overflow-hidden">
+        {% if categories is not empty %}
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[720px] text-left">
+                    <thead class="table-header">
+                        <tr>
+                            <th class="px-5 py-3.5 font-semibold">Category</th>
+                            <th class="px-5 py-3.5 font-semibold">Description</th>
+                            <th class="px-5 py-3.5 text-center font-semibold">Events</th>
+                            <th class="px-5 py-3.5 text-right font-semibold">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for item in categories %}
+                            {% set category = item.category %}
+                            <tr class="transition hover:bg-slate-50/70">
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-primary/25 via-primary-soft to-secondary/20">
+                                            {% if category.image %}
+                                                <img src="{{ asset('uploads/categories/' ~ category.image) }}" alt="" class="h-full w-full object-cover">
+                                            {% else %}
+                                                <div class="flex h-full w-full items-center justify-center text-primary/60">{{ icon.icon('folder', 'h-5 w-5') }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="text-sm font-bold text-ink">{{ category.name }}</p>
+                                            <p class="mt-0.5 text-xs text-slate-400">Created {{ category.createdAt|date('M j, Y') }}</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="max-w-sm px-5 py-4 text-sm text-slate-600">
+                                    <p class="line-clamp-2">{{ category.description ?: '—' }}</p>
+                                </td>
+                                <td class="px-5 py-4 text-center">
+                                    <a href="{{ path('app_category_show', {'id': category.id}) }}" class="badge bg-primary-soft text-primary transition hover:bg-primary hover:text-white" title="View category events">{{ item.event_count }}</a>
+                                </td>
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center justify-end gap-1.5">
+                                        <a href="{{ path('app_admin_category_edit', {'id': category.id}) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-primary transition hover:bg-primary-soft" title="Edit category" aria-label="Edit {{ category.name }}">{{ icon.icon('pencil', 'h-4 w-4') }}</a>
+                                        <form method="post" action="{{ path('app_admin_category_delete', {'id': category.id}) }}" data-confirm="Delete category &quot;{{ category.name }}&quot;? This cannot be undone.">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete-category-' ~ category.id) }}">
+                                            <button type="submit" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-red-500 transition hover:bg-red-50 hover:text-red-600" title="Delete category" aria-label="Delete {{ category.name }}">{{ icon.icon('trash', 'h-4 w-4') }}</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="p-6">
+                {% include 'components/_empty_state.html.twig' with {
+                    'title': 'No categories yet',
+                    'message': 'Create categories first so you can organize events by theme.',
+                    'action_url': path('app_admin_category_new'),
+                    'action_label': 'Create category',
+                    'iconName': 'folder'
+                } %}
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

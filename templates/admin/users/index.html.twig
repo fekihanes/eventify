@@ -1,0 +1,107 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% import 'components/_icon.html.twig' as icon %}
+
+{% block admin_title %}Manage users{% endblock %}
+{% block admin_subtitle %}{{ total }} {{ total == 1 ? 'account' : 'accounts' }} registered on Eventify. Promote members to administrators or remove accounts.{% endblock %}
+
+{% block admin_content %}
+    <form action="{{ path('app_admin_user_index') }}" method="get" class="card mb-6 p-4">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+            <div class="flex-1">
+                <label for="admin-user-q" class="label">Search users</label>
+                <div class="relative">
+                    <span class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">{{ icon.icon('search', 'h-4 w-4') }}</span>
+                    <input id="admin-user-q" type="search" name="q" value="{{ search }}" placeholder="Name or email address..." class="input pl-10">
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button type="submit" class="btn btn-primary flex-1 sm:flex-none">{{ icon.icon('search', 'h-4 w-4') }} Search</button>
+                {% if search %}
+                    <a href="{{ path('app_admin_user_index') }}" class="btn btn-ghost">Reset</a>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+
+    <div class="card overflow-hidden">
+        {% if users is not empty %}
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[820px] text-left">
+                    <thead class="table-header">
+                        <tr>
+                            <th class="px-5 py-3.5 font-semibold">User</th>
+                            <th class="px-5 py-3.5 font-semibold">Role</th>
+                            <th class="px-5 py-3.5 font-semibold">Joined</th>
+                            <th class="px-5 py-3.5 text-center font-semibold">Events organized</th>
+                            <th class="px-5 py-3.5 text-right font-semibold">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for user in users %}
+                            {% set isSelf = app.user.id == user.id %}
+                            <tr class="transition hover:bg-slate-50/70">
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center gap-3">
+                                        {% include 'components/_avatar.html.twig' with {'account': user, 'size': 'md'} only %}
+                                        <div class="min-w-0">
+                                            <p class="truncate text-sm font-bold text-ink">
+                                                {{ user.fullName }}
+                                                {% if isSelf %}<span class="badge ml-1 bg-slate-100 text-slate-500">You</span>{% endif %}
+                                            </p>
+                                            <p class="truncate text-xs text-slate-500">{{ user.email }}</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-5 py-4">
+                                    {% if user.isAdmin %}
+                                        <span class="badge bg-primary-soft text-primary">{{ icon.icon('shield', 'h-3.5 w-3.5') }} Administrator</span>
+                                    {% else %}
+                                        <span class="badge bg-slate-100 text-slate-600">Member</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-5 py-4 text-sm text-slate-600">{{ user.createdAt|date('M j, Y') }}</td>
+                                <td class="px-5 py-4 text-center text-sm font-semibold text-ink">{{ user.organizedEvents|length }}</td>
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center justify-end gap-1.5">
+                                        {% if not isSelf %}
+                                            <form method="post" action="{{ path('app_admin_user_toggle_role', {'id': user.id}) }}" data-confirm="{{ user.isAdmin ? 'Remove administrator privileges from ' ~ user.fullName ~ '?' : 'Grant administrator privileges to ' ~ user.fullName ~ '?' }}">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('toggle-role-' ~ user.id) }}">
+                                                <button type="submit" class="btn btn-outline btn-sm" title="{{ user.isAdmin ? 'Demote to member' : 'Promote to admin' }}">
+                                                    {{ icon.icon('shield', 'h-3.5 w-3.5') }} {{ user.isAdmin ? 'Make member' : 'Make admin' }}
+                                                </button>
+                                            </form>
+                                            <form method="post" action="{{ path('app_admin_user_delete', {'id': user.id}) }}" data-confirm="Delete account &quot;{{ user.fullName }}&quot;? All their registrations and favorites will also be removed. This cannot be undone.">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('delete-user-' ~ user.id) }}">
+                                                <button type="submit" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-red-500 transition hover:bg-red-50 hover:text-red-600" title="Delete user" aria-label="Delete {{ user.fullName }}">{{ icon.icon('trash', 'h-4 w-4') }}</button>
+                                            </form>
+                                        {% else %}
+                                            <span class="text-xs font-medium text-slate-400">Managed from your profile</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="p-6">
+                {% include 'components/_empty_state.html.twig' with {
+                    'title': 'No users found',
+                    'message': search ? 'No account matches “' ~ search ~ '”. Try another name or email address.' : 'Registered users will appear here.',
+                    'action_url': search ? path('app_admin_user_index') : null,
+                    'action_label': 'Clear search',
+                    'iconName': 'users'
+                } %}
+            </div>
+        {% endif %}
+    </div>
+
+    {% include 'components/_pagination.html.twig' with {
+        'page': page,
+        'pages': pages,
+        'route': pagination_route,
+        'query': pagination_query
+    } %}
+{% endblock %}

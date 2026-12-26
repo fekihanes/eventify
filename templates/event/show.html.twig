@@ -1,0 +1,239 @@
+{% extends 'base.html.twig' %}
+
+{% import 'components/_icon.html.twig' as icon %}
+
+{% block title %}{{ event.title }} — Eventify{% endblock %}
+{% block meta_description %}{{ event.description|striptags|slice(0, 155) }}{% endblock %}
+
+{% block body %}
+    {% set images = event.images %}
+    {% set available = event.availablePlaces %}
+    {% set level = event.availabilityLevel %}
+    {% set filled = event.capacity - available %}
+    {% set pct = event.capacity > 0 ? min(100, max(0, (filled / event.capacity * 100)|round)) : 100 %}
+
+    <div class="container-page pt-6 lg:pt-8">
+        <nav class="flex flex-wrap items-center gap-1.5 text-sm text-slate-500" aria-label="Breadcrumb">
+            <a href="{{ path('app_home') }}" class="transition hover:text-primary">Home</a>
+            {{ icon.icon('chevron-right', 'h-4 w-4 text-slate-300') }}
+            <a href="{{ path('app_event_index') }}" class="transition hover:text-primary">Events</a>
+            {{ icon.icon('chevron-right', 'h-4 w-4 text-slate-300') }}
+            <span class="max-w-[16rem] truncate font-medium text-ink sm:max-w-xs">{{ event.title }}</span>
+        </nav>
+    </div>
+
+    <div class="container-page py-6 lg:py-8">
+        <div class="grid items-start gap-8 lg:grid-cols-[1fr_360px]">
+            <div class="min-w-0">
+                {# Gallery #}
+                <div class="card overflow-hidden">
+                    <div class="relative aspect-[16/9] w-full overflow-hidden bg-gradient-to-br from-primary/30 via-primary-soft to-secondary/25">
+                        {% if images is not empty %}
+                            <img data-gallery-main src="{{ asset('uploads/events/' ~ images[0]) }}" alt="{{ event.title }}" class="h-full w-full object-cover">
+                        {% else %}
+                            <div class="flex h-full w-full flex-col items-center justify-center gap-3 text-primary/60">
+                                {{ icon.icon('image', 'h-14 w-14') }}
+                                <span class="text-xs font-semibold uppercase tracking-[0.2em]">{{ event.category ? event.category.name : 'Event' }}</span>
+                            </div>
+                        {% endif %}
+                        <div class="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-4">
+                            <a href="{{ path('app_category_show', {'id': event.category.id}) }}" class="badge bg-white/95 text-primary shadow-sm backdrop-blur">{{ icon.icon('tag', 'h-3.5 w-3.5') }} {{ event.category.name }}</a>
+                            {% if event.isPast %}
+                                <span class="badge bg-ink/80 text-white backdrop-blur">Past event</span>
+                            {% elseif registered %}
+                                <span class="badge bg-success text-white shadow-sm">{{ icon.icon('check', 'h-3.5 w-3.5') }} You are registered</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if images|length > 1 %}
+                        <div class="grid grid-cols-3 gap-3 p-4 sm:grid-cols-6">
+                            {% for image in images %}
+                                <button type="button" data-gallery-thumb data-src="{{ asset('uploads/events/' ~ image) }}" data-alt="{{ event.title }} — image {{ loop.index }}" class="group relative aspect-[4/3] overflow-hidden rounded-xl bg-slate-100 transition {{ loop.first ? 'ring-2 ring-primary ring-offset-2' : 'opacity-70 hover:opacity-100' }}" aria-label="Show image {{ loop.index }} of {{ images|length }}">
+                                    <img src="{{ asset('uploads/events/' ~ image) }}" alt="" class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
+                                </button>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                {# Title & summary #}
+                <div class="mt-8">
+                    <h1 class="text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">{{ event.title }}</h1>
+                    <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-500">
+                        <span class="inline-flex items-center gap-2">{{ icon.icon('calendar', 'h-4 w-4 text-primary') }} {{ event.startDate|date('l, F j, Y') }}</span>
+                        <span class="inline-flex items-center gap-2">{{ icon.icon('clock', 'h-4 w-4 text-primary') }} {{ event.startDate|date('g:i A') }} – {{ event.endDate|date('g:i A') }}</span>
+                        <span class="inline-flex items-center gap-2">{{ icon.icon('map-pin', 'h-4 w-4 text-primary') }} {{ event.location }}</span>
+                    </div>
+                </div>
+
+                <div class="mt-8 grid gap-6 sm:grid-cols-3">
+                    <div class="card flex items-center gap-3 p-4">
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">{{ icon.icon('calendar', 'h-5 w-5') }}</span>
+                        <div class="min-w-0">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Starts</p>
+                            <p class="mt-0.5 text-sm font-bold text-ink">{{ event.startDate|date('D, M j · g:i A') }}</p>
+                        </div>
+                    </div>
+                    <div class="card flex items-center gap-3 p-4">
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary-soft text-secondary">{{ icon.icon('clock', 'h-5 w-5') }}</span>
+                        <div class="min-w-0">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ends</p>
+                            <p class="mt-0.5 text-sm font-bold text-ink">{{ event.endDate|date('D, M j · g:i A') }}</p>
+                        </div>
+                    </div>
+                    <div class="card flex items-center gap-3 p-4">
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">{{ icon.icon('users', 'h-5 w-5') }}</span>
+                        <div class="min-w-0">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Attendance</p>
+                            <p class="mt-0.5 text-sm font-bold text-ink">{{ filled }} / {{ event.capacity }} spots taken</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mt-6 p-6 sm:p-8">
+                    <h2 class="text-xl font-extrabold tracking-tight text-ink">About this event</h2>
+                    <div class="mt-4 whitespace-pre-line text-[15px] leading-7 text-slate-600">{{ event.description }}</div>
+                </div>
+
+                <div class="card mt-6 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+                    <div class="flex items-center gap-4">
+                        {% if event.organizer %}
+                            {% include 'components/_avatar.html.twig' with {'account': event.organizer, 'size': 'md'} only %}
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Organized by</p>
+                                <p class="mt-0.5 text-base font-bold text-ink">{{ event.organizer.fullName }}</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+                        <span class="badge bg-slate-100 text-slate-600">{{ icon.icon('tag', 'h-3.5 w-3.5') }} {{ event.category.name }}</span>
+                        {% if event.isFree %}
+                            <span class="badge bg-emerald-50 text-emerald-700">Free entry</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {# Booking sidebar #}
+            <aside class="lg:sticky lg:top-24">
+                <div class="card overflow-hidden">
+                    <div class="border-b border-slate-100 bg-gradient-to-br from-primary-soft/70 to-white p-6">
+                        <div class="flex items-end justify-between gap-3">
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Ticket price</p>
+                                {% if event.isFree %}
+                                    <p class="mt-1 text-3xl font-extrabold tracking-tight text-emerald-600">Free</p>
+                                {% else %}
+                                    <p class="mt-1 text-3xl font-extrabold tracking-tight text-ink">{{ event.price|number_format(2) }} DNT</p>
+                                {% endif %}
+                            </div>
+                            <span class="badge {{ level == 'full' ? 'bg-red-50 text-red-700' : (level == 'low' ? 'bg-orange-50 text-orange-700' : 'bg-emerald-50 text-emerald-700') }}">
+                                <span class="h-1.5 w-1.5 rounded-full {{ level == 'full' ? 'bg-red-500' : (level == 'low' ? 'bg-orange-500' : 'bg-emerald-500') }}"></span>
+                                {{ event.availabilityLabel }}
+                            </span>
+                        </div>
+                        <div class="mt-4">
+                            <div class="mb-1.5 flex items-center justify-between text-xs font-medium text-slate-500">
+                                <span>{{ filled }} registered</span>
+                                <span>{{ event.capacity }} capacity</span>
+                            </div>
+                            <div class="h-2 w-full overflow-hidden rounded-full bg-white shadow-inner" role="progressbar" aria-label="Places filled" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100">
+                                <div class="h-full rounded-full {{ level == 'full' ? 'bg-red-500' : (level == 'low' ? 'bg-orange-500' : 'bg-emerald-500') }}" style="width: {{ pct }}%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4 p-6">
+                        <div class="flex items-start gap-3">
+                            <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">{{ icon.icon('calendar', 'h-4 w-4') }}</span>
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Date &amp; time</p>
+                                <p class="mt-0.5 text-sm font-semibold text-ink">{{ event.startDate|date('D, M j, Y') }}</p>
+                                <p class="text-sm text-slate-500">{{ event.startDate|date('g:i A') }} – {{ event.endDate|date('g:i A') }}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-secondary-soft text-secondary">{{ icon.icon('map-pin', 'h-4 w-4') }}</span>
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Location</p>
+                                <p class="mt-0.5 text-sm font-semibold text-ink">{{ event.location }}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">{{ icon.icon('users', 'h-4 w-4') }}</span>
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Places available</p>
+                                <p class="mt-0.5 text-sm font-semibold text-ink">{{ available }} of {{ event.capacity }} {{ available == 1 ? 'place' : 'places' }} left</p>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-slate-100 pt-5">
+                            {% if registered %}
+                                <div class="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800">
+                                    <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">{{ icon.icon('check', 'h-3 w-3') }}</span>
+                                    <div>
+                                        <p class="font-bold">You're going!</p>
+                                        <p class="mt-0.5 text-xs leading-relaxed text-emerald-700">Your place is confirmed. You can cancel below if your plans change.</p>
+                                    </div>
+                                </div>
+                                <form method="post" action="{{ path('app_event_cancel', {'id': event.id}) }}" class="mt-3" data-confirm="Cancel your registration for this event?">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('event-cancel-' ~ event.id) }}">
+                                    <button type="submit" class="btn btn-danger-soft w-full">Cancel registration</button>
+                                </form>
+                            {% elseif event.isPast %}
+                                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-600">
+                                    <p class="font-bold text-ink">Registration closed</p>
+                                    <p class="mt-0.5 text-xs leading-relaxed">This event has already started.</p>
+                                </div>
+                            {% elseif available <= 0 %}
+                                <div class="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700">
+                                    <p class="font-bold">Fully booked</p>
+                                    <p class="mt-0.5 text-xs leading-relaxed">All places have been taken. Save this event to your favorites to keep an eye on it.</p>
+                                </div>
+                            {% elseif app.user %}
+                                <form method="post" action="{{ path('app_event_register', {'id': event.id}) }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('event-register-' ~ event.id) }}">
+                                    <button type="submit" class="btn btn-primary btn-lg w-full">
+                                        {{ icon.icon('ticket', 'h-5 w-5') }} Register now
+                                    </button>
+                                </form>
+                                <p class="mt-2 text-center text-xs text-slate-500">Your place is confirmed instantly. You can cancel at any time.</p>
+                            {% else %}
+                                <a href="{{ path('app_login') }}" class="btn btn-primary btn-lg w-full">{{ icon.icon('ticket', 'h-5 w-5') }} Log in to register</a>
+                                <p class="mt-2 text-center text-xs text-slate-500">
+                                    New to Eventify? <a href="{{ path('app_register') }}" class="font-semibold text-primary hover:text-primary-dark">Create a free account</a>
+                                </p>
+                            {% endif %}
+
+                            <div class="mt-3">
+                                {% include 'components/_favorite_button.html.twig' with {
+                                    'event': event,
+                                    'isFavorite': favorite,
+                                    'variant': 'full',
+                                    'reload_on_unfavorite': app.request.attributes.get('_route') == 'app_user_favorites'
+                                } %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        {% if related is not empty %}
+            <section class="mt-16">
+                <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-[0.2em] text-primary">More like this</p>
+                        <h2 class="mt-2 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">Similar events</h2>
+                    </div>
+                    <a href="{{ path('app_category_show', {'id': event.category.id}) }}" class="btn btn-outline btn-sm shrink-0">More in {{ event.category.name }} {{ icon.icon('arrow-right', 'h-3.5 w-3.5') }}</a>
+                </div>
+                <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {% for relatedEvent in related %}
+                        {% include 'components/_event_card.html.twig' with {'event': relatedEvent, 'flags': flags} %}
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+    </div>
+{% endblock %}

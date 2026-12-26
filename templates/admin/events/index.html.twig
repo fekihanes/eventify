@@ -1,0 +1,126 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% import 'components/_icon.html.twig' as icon %}
+
+{% block admin_title %}Manage events{% endblock %}
+{% block admin_subtitle %}{{ total }} {{ total == 1 ? 'event' : 'events' }} in the catalogue. Create, edit, view or remove events.{% endblock %}
+
+{% block admin_actions %}
+    <a href="{{ path('app_admin_event_new') }}" class="btn btn-primary btn-sm">{{ icon.icon('plus', 'h-4 w-4') }} Create event</a>
+{% endblock %}
+
+{% block admin_content %}
+    <form action="{{ path('app_admin_event_index') }}" method="get" class="card mb-6 p-4">
+        <div class="grid gap-3 md:grid-cols-[1fr_200px_170px_auto] md:items-end">
+            <div>
+                <label for="admin-event-q" class="label">Search</label>
+                <input id="admin-event-q" type="search" name="q" value="{{ filters.q }}" placeholder="Title, location or description..." class="input">
+            </div>
+            <div>
+                <label for="admin-event-category" class="label">Category</label>
+                <select id="admin-event-category" name="category" class="input">
+                    <option value="">All categories</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}" {{ filters.category == category.id ? 'selected' }}>{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label for="admin-event-time" class="label">Date</label>
+                <select id="admin-event-time" name="time" class="input">
+                    <option value="all" {{ filters.time == 'all' ? 'selected' }}>All dates</option>
+                    <option value="upcoming" {{ filters.time == 'upcoming' ? 'selected' }}>Upcoming</option>
+                    <option value="past" {{ filters.time == 'past' ? 'selected' }}>Past</option>
+                </select>
+            </div>
+            <div class="flex gap-2">
+                <button type="submit" class="btn btn-primary flex-1 md:flex-none">{{ icon.icon('search', 'h-4 w-4') }} Filter</button>
+                <a href="{{ path('app_admin_event_index') }}" class="btn btn-ghost">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="card overflow-hidden">
+        {% if events is not empty %}
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[920px] text-left">
+                    <thead class="table-header">
+                        <tr>
+                            <th class="px-5 py-3.5 font-semibold">Event</th>
+                            <th class="px-5 py-3.5 font-semibold">Date &amp; time</th>
+                            <th class="px-5 py-3.5 font-semibold">Location</th>
+                            <th class="px-5 py-3.5 font-semibold">Price</th>
+                            <th class="px-5 py-3.5 font-semibold">Availability</th>
+                            <th class="px-5 py-3.5 text-right font-semibold">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for event in events %}
+                            {% set level = event.availabilityLevel %}
+                            <tr class="transition hover:bg-slate-50/70">
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center gap-3">
+                                        <div class="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-primary/25 via-primary-soft to-secondary/20">
+                                            {% if event.primaryImage %}
+                                                <img src="{{ asset('uploads/events/' ~ event.primaryImage) }}" alt="" class="h-full w-full object-cover">
+                                            {% else %}
+                                                <div class="flex h-full w-full items-center justify-center text-primary/60">{{ icon.icon('image', 'h-5 w-5') }}</div>
+                                            {% endif %}
+                                        </div>
+                                        <div class="min-w-0">
+                                            <a href="{{ path('app_event_show', {'id': event.id}) }}" class="block max-w-[220px] truncate text-sm font-bold text-ink transition hover:text-primary" title="{{ event.title }}">{{ event.title }}</a>
+                                            <div class="mt-1 flex items-center gap-2">
+                                                <span class="badge bg-primary-soft text-primary">{{ event.category ? event.category.name : 'Uncategorized' }}</span>
+                                                {% if event.isPast %}<span class="badge bg-slate-100 text-slate-500">Past</span>{% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-5 py-4 text-sm text-slate-600">
+                                    <p class="font-semibold text-ink">{{ event.startDate|date('M j, Y') }}</p>
+                                    <p class="mt-0.5 text-xs text-slate-500">{{ event.startDate|date('g:i A') }} – {{ event.endDate|date('g:i A') }}</p>
+                                </td>
+                                <td class="max-w-[170px] truncate px-5 py-4 text-sm text-slate-600" title="{{ event.location }}">{{ event.location }}</td>
+                                <td class="px-5 py-4 text-sm font-bold {{ event.isFree ? 'text-emerald-600' : 'text-ink' }}">{{ event.isFree ? 'Free' : event.price|number_format(2) ~ ' DNT' }}</td>
+                                <td class="px-5 py-4">
+                                    <span class="badge {{ level == 'full' ? 'bg-red-50 text-red-700' : (level == 'low' ? 'bg-orange-50 text-orange-700' : 'bg-emerald-50 text-emerald-700') }}">
+                                        <span class="h-1.5 w-1.5 rounded-full {{ level == 'full' ? 'bg-red-500' : (level == 'low' ? 'bg-orange-500' : 'bg-emerald-500') }}"></span>
+                                        {{ event.availabilityLabel }}
+                                    </span>
+                                    <p class="mt-1.5 text-xs text-slate-500">{{ event.confirmedRegistrationsCount }} / {{ event.capacity }} registered</p>
+                                </td>
+                                <td class="px-5 py-4">
+                                    <div class="flex items-center justify-end gap-1.5">
+                                        <a href="{{ path('app_event_show', {'id': event.id}) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-ink" title="View event" aria-label="View {{ event.title }}">{{ icon.icon('eye', 'h-4 w-4') }}</a>
+                                        <a href="{{ path('app_admin_event_edit', {'id': event.id}) }}" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-primary transition hover:bg-primary-soft" title="Edit event" aria-label="Edit {{ event.title }}">{{ icon.icon('pencil', 'h-4 w-4') }}</a>
+                                        <form method="post" action="{{ path('app_admin_event_delete', {'id': event.id}) }}" data-confirm="Delete &quot;{{ event.title }}&quot;? All its registrations and images will also be removed. This cannot be undone.">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete-event-' ~ event.id) }}">
+                                            <button type="submit" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-red-500 transition hover:bg-red-50 hover:text-red-600" title="Delete event" aria-label="Delete {{ event.title }}">{{ icon.icon('trash', 'h-4 w-4') }}</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="p-6">
+                {% include 'components/_empty_state.html.twig' with {
+                    'title': 'No events found',
+                    'message': filters.q or filters.category or filters.time != 'all' ? 'No events match these filters. Try resetting them or create a new event.' : 'Create your first event to start selling tickets and collecting registrations.',
+                    'action_url': path('app_admin_event_new'),
+                    'action_label': 'Create event',
+                    'iconName': 'calendar'
+                } %}
+            </div>
+        {% endif %}
+    </div>
+
+    {% include 'components/_pagination.html.twig' with {
+        'page': page,
+        'pages': pages,
+        'route': pagination_route,
+        'query': pagination_query
+    } %}
+{% endblock %}

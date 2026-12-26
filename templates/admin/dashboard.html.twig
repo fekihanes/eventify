@@ -1,0 +1,197 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% import 'components/_icon.html.twig' as icon %}
+
+{% block admin_title %}Dashboard{% endblock %}
+{% block admin_subtitle %}A live overview of users, events and registrations across Eventify.{% endblock %}
+
+{% block admin_actions %}
+    <a href="{{ path('app_admin_statistics') }}" class="btn btn-outline btn-sm">{{ icon.icon('chart', 'h-4 w-4') }} Full statistics</a>
+    <a href="{{ path('app_admin_event_new') }}" class="btn btn-primary btn-sm">{{ icon.icon('plus', 'h-4 w-4') }} New event</a>
+{% endblock %}
+
+{% block admin_content %}
+    {% set totals = data.totals %}
+    {% set charts = data.charts %}
+
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {% include 'components/_stat_card.html.twig' with {
+            'label': 'Total users',
+            'value': totals.users,
+            'iconName': 'users',
+            'tone': 'primary',
+            'hint': 'Registered accounts'
+        } %}
+        {% include 'components/_stat_card.html.twig' with {
+            'label': 'Total events',
+            'value': totals.events,
+            'iconName': 'calendar',
+            'tone': 'sky',
+            'hint': totals.upcoming_events ~ ' upcoming'
+        } %}
+        {% include 'components/_stat_card.html.twig' with {
+            'label': 'Total categories',
+            'value': totals.categories,
+            'iconName': 'folder',
+            'tone': 'secondary',
+            'hint': 'Event categories'
+        } %}
+        {% include 'components/_stat_card.html.twig' with {
+            'label': 'Total registrations',
+            'value': totals.registrations,
+            'iconName': 'ticket',
+            'tone': 'success',
+            'hint': 'Confirmed bookings'
+        } %}
+    </div>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-3">
+        <div class="card p-5 lg:col-span-2">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-extrabold text-ink">Registrations per month</h2>
+                    <p class="mt-0.5 text-xs text-slate-500">Confirmed registrations over the last 12 months</p>
+                </div>
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">{{ icon.icon('chart', 'h-4 w-4') }}</span>
+            </div>
+            <div class="relative mt-4 h-72">
+                <canvas id="chart-registrations-month" aria-label="Line chart of registrations per month" role="img"></canvas>
+            </div>
+        </div>
+
+        <div class="card p-5">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-extrabold text-ink">Events per category</h2>
+                    <p class="mt-0.5 text-xs text-slate-500">Number of events in each category</p>
+                </div>
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary-soft text-secondary">{{ icon.icon('folder', 'h-4 w-4') }}</span>
+            </div>
+            <div class="relative mt-4 h-72">
+                <canvas id="chart-events-category" aria-label="Bar chart of events per category" role="img"></canvas>
+            </div>
+        </div>
+
+        <div class="card p-5">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-extrabold text-ink">Registration distribution</h2>
+                    <p class="mt-0.5 text-xs text-slate-500">Confirmed registrations by category</p>
+                </div>
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">{{ icon.icon('chart', 'h-4 w-4') }}</span>
+            </div>
+            <div class="relative mt-4 h-72">
+                <canvas id="chart-registrations-category" aria-label="Doughnut chart of registration distribution by category" role="img"></canvas>
+            </div>
+        </div>
+
+        <div class="card p-5 lg:col-span-2">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-extrabold text-ink">Most popular events</h2>
+                    <p class="mt-0.5 text-xs text-slate-500">Events ranked by confirmed registrations</p>
+                </div>
+                <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-soft text-primary">{{ icon.icon('star', 'h-4 w-4') }}</span>
+            </div>
+            <div class="relative mt-4 h-72">
+                <canvas id="chart-popular-events" aria-label="Horizontal bar chart of most popular events" role="img"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-6 grid gap-6 xl:grid-cols-3">
+        {# Upcoming events #}
+        <section class="card overflow-hidden">
+            <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+                <div>
+                    <h2 class="text-base font-extrabold text-ink">Upcoming events</h2>
+                    <p class="mt-0.5 text-xs text-slate-500">Next events on the calendar</p>
+                </div>
+                <a href="{{ path('app_admin_event_index', {'time': 'upcoming'}) }}" class="text-xs font-semibold text-primary hover:text-primary-dark">View all</a>
+            </div>
+            {% if data.upcomingEvents is not empty %}
+                <ul class="divide-y divide-slate-100">
+                    {% for event in data.upcomingEvents %}
+                        <li class="flex items-center gap-3 px-5 py-3.5">
+                            <div class="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-primary-soft text-primary">
+                                <span class="text-[10px] font-bold uppercase leading-none">{{ event.startDate|date('M') }}</span>
+                                <span class="mt-0.5 text-base font-extrabold leading-none">{{ event.startDate|date('j') }}</span>
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <a href="{{ path('app_admin_event_edit', {'id': event.id}) }}" class="block truncate text-sm font-bold text-ink transition hover:text-primary">{{ event.title }}</a>
+                                <p class="mt-0.5 truncate text-xs text-slate-500">{{ event.category ? event.category.name : 'Uncategorized' }} · {{ event.startDate|date('g:i A') }}</p>
+                            </div>
+                            <span class="badge shrink-0 {{ event.availabilityLevel == 'full' ? 'bg-red-50 text-red-700' : (event.availabilityLevel == 'low' ? 'bg-orange-50 text-orange-700' : 'bg-emerald-50 text-emerald-700') }}">{{ event.availablePlaces }} left</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="px-5 py-10 text-center text-sm text-slate-500">
+                    No upcoming events. <a href="{{ path('app_admin_event_new') }}" class="font-semibold text-primary hover:text-primary-dark">Create one</a>.
+                </div>
+            {% endif %}
+        </section>
+
+        {# Recent registrations #}
+        <section class="card overflow-hidden">
+            <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+                <div>
+                    <h2 class="text-base font-extrabold text-ink">Recent registrations</h2>
+                    <p class="mt-0.5 text-xs text-slate-500">Latest confirmed bookings</p>
+                </div>
+                <a href="{{ path('app_admin_registration_index') }}" class="text-xs font-semibold text-primary hover:text-primary-dark">View all</a>
+            </div>
+            {% if data.recentRegistrations is not empty %}
+                <ul class="divide-y divide-slate-100">
+                    {% for registration in data.recentRegistrations %}
+                        <li class="flex items-center gap-3 px-5 py-3.5">
+                            {% include 'components/_avatar.html.twig' with {'account': registration.user, 'size': 'sm'} only %}
+                            <div class="min-w-0 flex-1">
+                                <p class="truncate text-sm font-bold text-ink">{{ registration.user.fullName }}</p>
+                                <p class="mt-0.5 truncate text-xs text-slate-500">{{ registration.event.title }}</p>
+                            </div>
+                            <span class="shrink-0 text-xs font-medium text-slate-400">{{ registration.registeredAt|date('M j') }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <div class="px-5 py-10 text-center text-sm text-slate-500">No registrations yet.</div>
+            {% endif %}
+        </section>
+
+        {# Popular events list #}
+        <section class="card overflow-hidden">
+            <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+                <div>
+                    <h2 class="text-base font-extrabold text-ink">Most popular events</h2>
+                    <p class="mt-0.5 text-xs text-slate-500">By confirmed registrations</p>
+                </div>
+                <a href="{{ path('app_admin_statistics') }}" class="text-xs font-semibold text-primary hover:text-primary-dark">Statistics</a>
+            </div>
+            {% if data.popularEvents is not empty %}
+                <ol class="divide-y divide-slate-100">
+                    {% for event in data.popularEvents %}
+                        <li class="flex items-center gap-3 px-5 py-3.5">
+                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold {{ loop.index == 1 ? 'bg-secondary text-white' : 'bg-slate-100 text-slate-600' }}">{{ loop.index }}</span>
+                            <div class="min-w-0 flex-1">
+                                <a href="{{ path('app_event_show', {'id': event.id}) }}" class="block truncate text-sm font-bold text-ink transition hover:text-primary">{{ event.title }}</a>
+                                <p class="mt-0.5 truncate text-xs text-slate-500">{{ event.category ? event.category.name : 'Uncategorized' }} · {{ event.capacity }} capacity</p>
+                            </div>
+                            <span class="badge shrink-0 bg-primary-soft text-primary">{{ event.confirmedRegistrationsCount }} booked</span>
+                        </li>
+                    {% endfor %}
+                </ol>
+            {% else %}
+                <div class="px-5 py-10 text-center text-sm text-slate-500">No registration data yet.</div>
+            {% endif %}
+        </section>
+    </div>
+
+    <script type="application/json" id="chart-data">{{ charts|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_AMP') b-or constant('JSON_HEX_QUOT'))|raw }}</script>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/chart.umd.min.js') }}" defer></script>
+    <script src="{{ asset('js/charts.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,14 @@
+{
+  "name": "eventify",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i ./assets/styles/app.css -o ./public/css/app.css --minify",
+    "build:js": "cp ./assets/js/app.js ./public/js/app.js && cp ./assets/js/charts.js ./public/js/charts.js",
+    "build": "npm run build:css && npm run build:js",
+    "watch:css": "tailwindcss -i ./assets/styles/app.css -o ./public/css/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.0.0",
+    "tailwindcss": "^4.0.0"
+  }
+}

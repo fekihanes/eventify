@@ -1,0 +1,23 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% import 'components/_icon.html.twig' as icon %}
+
+{% block admin_title %}Create category{% endblock %}
+{% block admin_subtitle %}Add a new category with a name, description and optional cover image.{% endblock %}
+
+{% block admin_actions %}
+    <a href="{{ path('app_admin_category_index') }}" class="btn btn-outline btn-sm">{{ icon.icon('chevron-left', 'h-4 w-4') }} Back to categories</a>
+{% endblock %}
+
+{% block admin_content %}
+    <div class="card p-6 sm:p-8">
+        <div class="flex items-start gap-3">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary">{{ icon.icon('folder', 'h-5 w-5') }}</span>
+            <div>
+                <h2 class="text-xl font-extrabold tracking-tight text-ink">Category information</h2>
+                <p class="mt-1 text-sm text-slate-500">The URL slug is generated automatically from the name.</p>
+            </div>
+        </div>
+        {% include 'admin/categories/_form.html.twig' with {'form': form, 'submitLabel': 'Create category'} %}
+    </div>
+{% endblock %}

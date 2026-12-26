@@ -1,0 +1,117 @@
+{% import 'components/_icon.html.twig' as icon %}
+{% set route = app.request.attributes.get('_route') %}
+{% set account = app.user %}
+<header class="sticky top-0 z-50 border-b border-slate-200/70 bg-white/85 backdrop-blur-xl">
+    <div class="container-page flex h-16 items-center justify-between gap-4 lg:h-[72px]">
+        <a href="{{ path('app_home') }}" class="flex items-center gap-2.5" aria-label="Eventify home">
+            <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-secondary text-white shadow-md shadow-primary/25">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M7 8h10M7 12h7M7 16h4"/>
+                    <circle cx="16.5" cy="15.5" r="1.8" fill="currentColor" stroke="none"/>
+                </svg>
+            </span>
+            <span class="text-xl font-extrabold tracking-tight text-ink">Event<span class="text-primary">ify</span></span>
+        </a>
+
+        <nav class="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
+            <a href="{{ path('app_home') }}" class="nav-link {{ route == 'app_home' ? 'nav-link-active' }}">Home</a>
+            <a href="{{ path('app_event_index') }}" class="nav-link {{ route starts with 'app_event' ? 'nav-link-active' }}">Events</a>
+            <a href="{{ path('app_category_index') }}" class="nav-link {{ route starts with 'app_category' ? 'nav-link-active' }}">Categories</a>
+            {% if account %}
+                <a href="{{ path('app_user_dashboard') }}" class="nav-link {{ route starts with 'app_user' and route != 'app_user_profile' ? 'nav-link-active' }}">My events</a>
+            {% endif %}
+            {% if is_granted('ROLE_ADMIN') %}
+                <a href="{{ path('app_admin_dashboard') }}" class="nav-link flex items-center gap-1.5 {{ route starts with 'app_admin' ? 'nav-link-active' }}">
+                    {{ icon.icon('shield', 'h-4 w-4') }} Admin
+                </a>
+            {% endif %}
+        </nav>
+
+        <div class="hidden items-center gap-2.5 lg:flex">
+            {% if account %}
+                <div class="relative" data-dropdown>
+                    <button type="button" data-dropdown-toggle aria-expanded="false" aria-haspopup="true" class="flex items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pl-1 pr-3 text-sm font-semibold text-ink shadow-sm transition hover:border-primary/30 hover:shadow">
+                        {% include 'components/_avatar.html.twig' with {'account': account, 'size': 'sm'} only %}
+                        <span class="max-w-28 truncate">{{ account.firstName }}</span>
+                        {{ icon.icon('chevron-down', 'h-4 w-4 text-slate-400') }}
+                    </button>
+                    <div data-dropdown-menu class="absolute right-0 mt-2 hidden w-64 origin-top-right rounded-2xl border border-slate-100 bg-white p-2 shadow-float">
+                        <div class="border-b border-slate-100 px-3 pb-3 pt-2">
+                            <p class="truncate text-sm font-bold text-ink">{{ account.fullName }}</p>
+                            <p class="truncate text-xs text-slate-500">{{ account.email }}</p>
+                        </div>
+                        <div class="py-1.5">
+                            <a href="{{ path('app_user_dashboard') }}" class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-ink">
+                                {{ icon.icon('home', 'h-4 w-4 text-slate-400') }} Dashboard
+                            </a>
+                            <a href="{{ path('app_user_registrations') }}" class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-ink">
+                                {{ icon.icon('ticket', 'h-4 w-4 text-slate-400') }} My registrations
+                            </a>
+                            <a href="{{ path('app_user_favorites') }}" class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-ink">
+                                {{ icon.icon('heart', 'h-4 w-4 text-slate-400') }} Favorites
+                            </a>
+                            <a href="{{ path('app_user_profile') }}" class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-ink">
+                                {{ icon.icon('user', 'h-4 w-4 text-slate-400') }} My profile
+                            </a>
+                            {% if is_granted('ROLE_ADMIN') %}
+                                <a href="{{ path('app_admin_dashboard') }}" class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-ink">
+                                    {{ icon.icon('shield', 'h-4 w-4 text-slate-400') }} Admin panel
+                                </a>
+                            {% endif %}
+                        </div>
+                        <div class="border-t border-slate-100 pt-1.5">
+                            <form method="post" action="{{ path('app_logout') }}">
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                                <button type="submit" class="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50">
+                                    {{ icon.icon('logout', 'h-4 w-4') }} Log out
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="btn btn-ghost">Log in</a>
+                <a href="{{ path('app_register') }}" class="btn btn-primary">Sign up free</a>
+            {% endif %}
+        </div>
+
+        <button type="button" data-mobile-toggle aria-expanded="false" aria-controls="mobile-menu" class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-ink transition hover:bg-slate-50 lg:hidden" aria-label="Toggle navigation menu">
+            <span data-mobile-icon-open>{{ icon.icon('menu', 'h-5 w-5') }}</span>
+            <span data-mobile-icon-close class="hidden">{{ icon.icon('x', 'h-5 w-5') }}</span>
+        </button>
+    </div>
+
+    <div id="mobile-menu" class="hidden border-t border-slate-100 bg-white lg:hidden">
+        <nav class="container-page flex flex-col gap-1 py-4" aria-label="Mobile navigation">
+            <a href="{{ path('app_home') }}" class="nav-link {{ route == 'app_home' ? 'nav-link-active' }}">Home</a>
+            <a href="{{ path('app_event_index') }}" class="nav-link {{ route starts with 'app_event' ? 'nav-link-active' }}">Events</a>
+            <a href="{{ path('app_category_index') }}" class="nav-link {{ route starts with 'app_category' ? 'nav-link-active' }}">Categories</a>
+            {% if account %}
+                <div class="my-2 border-t border-slate-100"></div>
+                <div class="mb-1 flex items-center gap-3 px-3 py-2">
+                    {% include 'components/_avatar.html.twig' with {'account': account, 'size': 'md'} only %}
+                    <div class="min-w-0">
+                        <p class="truncate text-sm font-bold text-ink">{{ account.fullName }}</p>
+                        <p class="truncate text-xs text-slate-500">{{ account.email }}</p>
+                    </div>
+                </div>
+                <a href="{{ path('app_user_dashboard') }}" class="nav-link flex items-center gap-2.5">{{ icon.icon('home', 'h-4 w-4') }} Dashboard</a>
+                <a href="{{ path('app_user_registrations') }}" class="nav-link flex items-center gap-2.5">{{ icon.icon('ticket', 'h-4 w-4') }} My registrations</a>
+                <a href="{{ path('app_user_favorites') }}" class="nav-link flex items-center gap-2.5">{{ icon.icon('heart', 'h-4 w-4') }} Favorites</a>
+                <a href="{{ path('app_user_profile') }}" class="nav-link flex items-center gap-2.5">{{ icon.icon('user', 'h-4 w-4') }} My profile</a>
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('app_admin_dashboard') }}" class="nav-link flex items-center gap-2.5">{{ icon.icon('shield', 'h-4 w-4') }} Admin panel</a>
+                {% endif %}
+                <form method="post" action="{{ path('app_logout') }}" class="mt-2">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                    <button type="submit" class="btn btn-danger-soft w-full">{{ icon.icon('logout', 'h-4 w-4') }} Log out</button>
+                </form>
+            {% else %}
+                <div class="mt-3 grid grid-cols-2 gap-3">
+                    <a href="{{ path('app_login') }}" class="btn btn-outline">Log in</a>
+                    <a href="{{ path('app_register') }}" class="btn btn-primary">Sign up</a>
+                </div>
+            {% endif %}
+        </nav>
+    </div>
+</header>

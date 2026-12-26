@@ -1,0 +1,242 @@
+{
+  "communities": {
+    "0": [
+      "composer",
+      "composer_autoload",
+      "composer_autoload_dev",
+      "composer_autoload_dev_psr_4",
+      "composer_autoload_psr_4",
+      "composer_conflict",
+      "composer_conflict_symfony_symfony",
+      "composer_extra",
+      "composer_extra_symfony",
+      "composer_license",
+      "composer_minimum_stability",
+      "composer_prefer_stable",
+      "composer_psr_4_app",
+      "composer_psr_4_app_tests",
+      "composer_require_dev",
+      "composer_symfony_allow_contrib",
+      "composer_symfony_require",
+      "composer_type"
+    ],
+    "1": [
+      "composer_require",
+      "composer_require_ext_ctype",
+      "composer_require_ext_iconv",
+      "composer_require_php",
+      "composer_require_symfony_console",
+      "composer_require_symfony_dotenv",
+      "composer_require_symfony_flex",
+      "composer_require_symfony_framework_bundle",
+      "composer_require_symfony_runtime",
+      "composer_require_symfony_twig_bundle",
+      "composer_require_symfony_yaml",
+      "composer_require_twig_twig"
+    ],
+    "2": [
+      "application",
+      "bin_console",
+      "bin_console_closure_1",
+      "public_index",
+      "public_index_closure_1",
+      "src_kernel",
+      "src_kernel_kernel",
+      "symfony_bundle_frameworkbundle_kernel_microkerneltrait",
+      "symfony_component_httpkernel_kernel"
+    ],
+    "3": [
+      "composer_replace",
+      "composer_replace_symfony_polyfill_ctype",
+      "composer_replace_symfony_polyfill_iconv",
+      "composer_replace_symfony_polyfill_php72",
+      "composer_replace_symfony_polyfill_php73",
+      "composer_replace_symfony_polyfill_php74",
+      "composer_replace_symfony_polyfill_php80",
+      "composer_replace_symfony_polyfill_php81",
+      "composer_replace_symfony_polyfill_php82"
+    ],
+    "4": [
+      "config_packages_framework",
+      "config_packages_framework_framework",
+      "config_packages_framework_framework_secret",
+      "config_packages_framework_framework_session",
+      "config_packages_framework_framework_test",
+      "config_packages_framework_session_storage_factory_id",
+      "config_packages_framework_when_test",
+      "config_packages_framework_when_test_framework"
+    ],
+    "5": [
+      "config_services",
+      "config_services_app_resource",
+      "config_services_defaults_autoconfigure",
+      "config_services_defaults_autowire",
+      "config_services_parameters",
+      "config_services_services",
+      "config_services_services_app",
+      "config_services_services_defaults"
+    ],
+    "6": [
+      "composer_allow_plugins_php_http_discovery",
+      "composer_allow_plugins_symfony_flex",
+      "composer_allow_plugins_symfony_runtime",
+      "composer_config",
+      "composer_config_allow_plugins",
+      "composer_config_bump_after_update",
+      "composer_config_sort_packages"
+    ],
+    "7": [
+      "config_packages_routing",
+      "config_packages_routing_framework",
+      "config_packages_routing_framework_router",
+      "config_packages_routing_router_default_uri",
+      "config_packages_routing_router_strict_requirements",
+      "config_packages_routing_when_prod",
+      "config_packages_routing_when_prod_framework"
+    ],
+    "8": [
+      "src_controller_inscriptioncontroller",
+      "src_controller_inscriptioncontroller_inscriptioncontroller",
+      "src_controller_inscriptioncontroller_inscriptioncontroller_number",
+      "src_controller_inscriptioncontroller_inscriptioncontroller_voiraction",
+      "symfony_bundle_frameworkbundle_controller_abstractcontroller",
+      "symfony_component_httpfoundation_response",
+      "symfony_component_routing_annotation_route"
+    ],
+    "9": [
+      "composer_auto_scripts_assets_install_public_dir",
+      "composer_auto_scripts_cache_clear",
+      "composer_scripts",
+      "composer_scripts_auto_scripts",
+      "composer_scripts_post_install_cmd",
+      "composer_scripts_post_update_cmd"
+    ],
+    "10": [
+      "config_packages_twig",
+      "config_packages_twig_twig",
+      "config_packages_twig_twig_file_name_pattern",
+      "config_packages_twig_twig_strict_variables",
+      "config_packages_twig_when_test",
+      "config_packages_twig_when_test_twig"
+    ],
+    "11": [
+      "config_reference",
+      "config_reference_app",
+      "config_reference_app_config",
+      "config_reference_routes",
+      "config_reference_routes_config",
+      "param"
+    ],
+    "12": [
+      "config_routes_framework",
+      "config_routes_framework_errors_prefix",
+      "config_routes_framework_errors_resource",
+      "config_routes_framework_when_dev",
+      "config_routes_framework_when_dev_errors"
+    ],
+    "13": [
+      "config_packages_cache",
+      "config_packages_cache_framework",
+      "config_packages_cache_framework_cache"
+    ],
+    "14": [
+      "config_routes",
+      "config_routes_controllers",
+      "config_routes_controllers_resource"
+    ],
+    "15": [
+      "config_bundles"
+    ],
+    "16": [
+      "config_preload"
+    ]
+  },
+  "cohesion": {
+    "0": 0.1111111111111111,
+    "1": 0.16666666666666666,
+    "2": 0.3333333333333333,
+    "3": 0.2222222222222222,
+    "4": 0.2857142857142857,
+    "5": 0.25,
+    "6": 0.2857142857142857,
+    "7": 0.3333333333333333,
+    "8": 0.3333333333333333,
+    "9": 0.3333333333333333,
+    "10": 0.3333333333333333,
+    "11": 0.3333333333333333,
+    "12": 0.4,
+    "13": 0.6666666666666666,
+    "14": 0.6666666666666666,
+    "15": 1.0,
+    "16": 1.0
+  },
+  "gods": [
+    {
+      "id": "composer_require",
+      "label": "require",
+      "degree": 12
+    },
+    {
+      "id": "composer_replace",
+      "label": "replace",
+      "degree": 9
+    },
+    {
+      "id": "src_kernel_kernel",
+      "label": "Kernel",
+      "degree": 6
+    },
+    {
+      "id": "composer_config",
+      "label": "config",
+      "degree": 4
+    },
+    {
+      "id": "composer_config_allow_plugins",
+      "label": "allow-plugins",
+      "degree": 4
+    },
+    {
+      "id": "composer_scripts",
+      "label": "scripts",
+      "degree": 4
+    },
+    {
+      "id": "config_packages_routing_framework_router",
+      "label": "router",
+      "degree": 4
+    },
+    {
+      "id": "src_controller_inscriptioncontroller_inscriptioncontroller",
+      "label": "InscriptionController",
+      "degree": 4
+    },
+    {
+      "id": "composer_scripts_auto_scripts",
+      "label": "auto-scripts",
+      "degree": 3
+    },
+    {
+      "id": "composer_extra_symfony",
+      "label": "symfony",
+      "degree": 3
+    }
+  ],
+  "surprises": [
+    {
+      "source": "{closure#1}()",
+      "target": "Kernel",
+      "source_files": [
+        "public/index.php",
+        "src/Kernel.php"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "connects across different repos/directories; peripheral node `{closure#1}()` unexpectedly reaches hub `Kernel`"
+    }
+  ],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}

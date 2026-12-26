@@ -1,0 +1,11 @@
+{% import 'components/_icon.html.twig' as icon %}
+<div class="card flex flex-col items-center justify-center px-6 py-14 text-center">
+    <div class="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+        {{ icon.icon(iconName|default('calendar'), 'h-7 w-7') }}
+    </div>
+    <h3 class="mt-4 text-lg font-bold text-ink">{{ title }}</h3>
+    <p class="mt-1.5 max-w-md text-sm leading-relaxed text-slate-500">{{ message }}</p>
+    {% if action_url is defined and action_url %}
+        <a href="{{ action_url }}" class="btn btn-primary mt-6">{{ action_label|default('Get started') }} {{ icon.icon('arrow-right', 'h-4 w-4') }}</a>
+    {% endif %}
+</div>

@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% import 'components/_icon.html.twig' as icon %}
+
+{% block title %}My registrations — Eventify{% endblock %}
+
+{% block body %}
+    <div class="container-page py-10 lg:py-12">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-primary">My events</p>
+                <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">My registrations</h1>
+                <p class="mt-2 text-sm leading-relaxed text-slate-500">{{ registrations|length }} confirmed {{ registrations|length == 1 ? 'registration' : 'registrations' }}. Check your status, view event details or cancel a booking.</p>
+            </div>
+            <a href="{{ path('app_event_index') }}" class="btn btn-primary shrink-0">{{ icon.icon('plus', 'h-4 w-4') }} Find more events</a>
+        </div>
+
+        <div class="mt-8">
+            {% if registrations is not empty %}
+                <div class="space-y-5">
+                    {% for registration in registrations %}
+                        {% set event = registration.event %}
+                        {% set flag = flags[event.id] ?? null %}
+                        <article class="card overflow-hidden">
+                            <div class="flex flex-col gap-5 p-5 sm:flex-row sm:p-6">
+                                <a href="{{ path('app_event_show', {'id': event.id}) }}" class="relative block aspect-[16/10] w-full shrink-0 overflow-hidden rounded-xl bg-gradient-to-br from-primary/25 via-primary-soft to-secondary/20 sm:w-52">
+                                    {% if event.primaryImage %}
+                                        <img src="{{ asset('uploads/events/' ~ event.primaryImage) }}" alt="{{ event.title }}" class="h-full w-full object-cover transition duration-500 hover:scale-105">
+                                    {% else %}
+                                        <div class="flex h-full w-full items-center justify-center text-primary/60">{{ icon.icon('calendar', 'h-10 w-10') }}</div>
+                                    {% endif %}
+                                    {% if event.isPast %}<span class="absolute left-3 top-3 badge bg-ink/80 text-white backdrop-blur">Past event</span>{% endif %}
+                                </a>
+                                <div class="flex min-w-0 flex-1 flex-col">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span class="badge bg-emerald-50 text-emerald-700">{{ icon.icon('check', 'h-3.5 w-3.5') }} Registration confirmed</span>
+                                        {% if flag and flag.favorite %}<span class="badge bg-secondary-soft text-secondary-dark">{{ icon.icon('heart-filled', 'h-3.5 w-3.5') }} In favorites</span>{% endif %}
+                                    </div>
+                                    <h2 class="mt-2.5 text-xl font-extrabold leading-snug tracking-tight text-ink">
+                                        <a href="{{ path('app_event_show', {'id': event.id}) }}" class="transition hover:text-primary">{{ event.title }}</a>
+                                    </h2>
+                                    <div class="mt-3 grid gap-2 text-sm text-slate-500 sm:grid-cols-2">
+                                        <p class="flex items-center gap-2">{{ icon.icon('calendar', 'h-4 w-4 text-primary') }} {{ event.startDate|date('D, M j, Y · g:i A') }}</p>
+                                        <p class="flex items-center gap-2">{{ icon.icon('map-pin', 'h-4 w-4 text-primary') }} <span class="truncate">{{ event.location }}</span></p>
+                                        <p class="flex items-center gap-2">{{ icon.icon('tag', 'h-4 w-4 text-primary') }} {{ event.category.name }}</p>
+                                        <p class="flex items-center gap-2">{{ icon.icon('clock', 'h-4 w-4 text-primary') }} Booked on {{ registration.registeredAt|date('M j, Y') }}</p>
+                                    </div>
+                                    <div class="mt-4 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
+                                        <a href="{{ path('app_event_show', {'id': event.id}) }}" class="btn btn-outline btn-sm">{{ icon.icon('eye', 'h-4 w-4') }} View event</a>
+                                        {% if not event.isPast %}
+                                            <form method="post" action="{{ path('app_event_cancel', {'id': event.id}) }}" data-confirm="Cancel your registration for this event?">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('event-cancel-' ~ event.id) }}">
+                                                <button type="submit" class="btn btn-danger-soft btn-sm">Cancel registration</button>
+                                            </form>
+                                        {% else %}
+                                            <span class="text-xs font-medium text-slate-400">This event has ended.</span>
+                                        {% endif %}
+                                        {% if event.availablePlaces > 0 and not event.isPast %}
+                                            <span class="ml-auto text-xs font-semibold text-slate-400">{{ event.availablePlaces }} {{ event.availablePlaces == 1 ? 'place' : 'places' }} left</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            {% else %}
+                {% include 'components/_empty_state.html.twig' with {
+                    'title': 'You have no registrations yet',
+                    'message': 'When you register for an event, it will appear here with its confirmation status and event details.',
+                    'action_url': path('app_event_index'),
+                    'action_label': 'Discover events',
+                    'iconName': 'ticket'
+                } %}
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

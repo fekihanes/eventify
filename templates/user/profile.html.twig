@@ -1,0 +1,84 @@
+{% extends 'base.html.twig' %}
+
+{% import 'components/_icon.html.twig' as icon %}
+
+{% block title %}My profile — Eventify{% endblock %}
+
+{% block body %}
+    <div class="container-page py-10 lg:py-12">
+        <div>
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-primary">Account settings</p>
+            <h1 class="mt-2 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">My profile</h1>
+            <p class="mt-2 text-sm leading-relaxed text-slate-500">Manage your personal information, profile photo and password.</p>
+        </div>
+
+        <div class="mt-8 grid items-start gap-8 lg:grid-cols-[300px_1fr]">
+            <aside class="card p-6 text-center lg:sticky lg:top-24">
+                <div class="flex justify-center">
+                    {% include 'components/_avatar.html.twig' with {'account': app.user, 'size': 'xl'} only %}
+                </div>
+                <h2 class="mt-4 text-xl font-extrabold tracking-tight text-ink">{{ app.user.fullName }}</h2>
+                <p class="mt-1 break-all text-sm text-slate-500">{{ app.user.email }}</p>
+                <span class="badge mt-3 {{ is_granted('ROLE_ADMIN') ? 'bg-primary-soft text-primary' : 'bg-slate-100 text-slate-600' }}">
+                    {{ is_granted('ROLE_ADMIN') ? 'Administrator' : 'Member' }}
+                </span>
+                <dl class="mt-6 space-y-3 border-t border-slate-100 pt-5 text-left text-sm">
+                    <div class="flex items-center justify-between gap-2">
+                        <dt class="text-slate-500">Member since</dt>
+                        <dd class="font-semibold text-ink">{{ app.user.createdAt|date('M Y') }}</dd>
+                    </div>
+                    <div class="flex items-center justify-between gap-2">
+                        <dt class="text-slate-500">Profile photo</dt>
+                        <dd class="font-semibold text-ink">{{ app.user.profileImage ? 'Custom' : 'Initials' }}</dd>
+                    </div>
+                </dl>
+            </aside>
+
+            <div class="min-w-0 space-y-8">
+                <section class="card p-6 sm:p-8">
+                    <div class="flex items-start gap-3">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">{{ icon.icon('user', 'h-5 w-5') }}</span>
+                        <div>
+                            <h2 class="text-xl font-extrabold tracking-tight text-ink">Personal information</h2>
+                            <p class="mt-1 text-sm text-slate-500">Update your name, email address and profile photo.</p>
+                        </div>
+                    </div>
+
+                    {{ form_start(profileForm, {'attr': {'class': 'mt-6'}}) }}
+                        {{ form_errors(profileForm) }}
+                        <div class="grid gap-x-4 sm:grid-cols-2">
+                            {{ form_row(profileForm.firstName) }}
+                            {{ form_row(profileForm.lastName) }}
+                        </div>
+                        {{ form_row(profileForm.email) }}
+                        {{ form_row(profileForm.profileImage) }}
+                        <div id="profile-image-preview" class="mb-5 grid grid-cols-3 gap-3"></div>
+                        <div class="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-6">
+                            <button type="submit" class="btn btn-primary">{{ icon.icon('check', 'h-4 w-4') }} Save changes</button>
+                            <a href="{{ path('app_user_dashboard') }}" class="btn btn-ghost">Back to dashboard</a>
+                        </div>
+                    {{ form_end(profileForm) }}
+                </section>
+
+                <section class="card p-6 sm:p-8">
+                    <div class="flex items-start gap-3">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary-soft text-secondary">{{ icon.icon('lock', 'h-5 w-5') }}</span>
+                        <div>
+                            <h2 class="text-xl font-extrabold tracking-tight text-ink">Change password</h2>
+                            <p class="mt-1 text-sm text-slate-500">Use at least 8 characters with a mix of letters and numbers.</p>
+                        </div>
+                    </div>
+
+                    {{ form_start(passwordForm, {'attr': {'class': 'mt-6'}}) }}
+                        {{ form_errors(passwordForm) }}
+                        {{ form_row(passwordForm.currentPassword) }}
+                        {{ form_row(passwordForm.newPassword) }}
+                        <div class="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-6">
+                            <button type="submit" class="btn btn-secondary">{{ icon.icon('shield', 'h-4 w-4') }} Update password</button>
+                        </div>
+                    {{ form_end(passwordForm) }}
+                </section>
+            </div>
+        </div>
+    </div>
+{% endblock %}

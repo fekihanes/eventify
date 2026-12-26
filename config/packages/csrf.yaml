@@ -1,0 +1,6 @@
+# Use session-based CSRF tokens for forms and login/logout (the app ships no Stimulus JS,
+# so Symfony's stateless same-origin CSRF protection is not enabled).
+framework:
+    form:
+        csrf_protection:
+            token_id: submit

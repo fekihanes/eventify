@@ -1,0 +1,22 @@
+{% import 'components/_icon.html.twig' as icon %}
+{% set flashBag = app.flashes %}
+{% if flashBag is not empty %}
+    {% set styles = {
+        'success': {'wrap': 'border-emerald-200 bg-emerald-50 text-emerald-800', 'icon': 'check', 'iconWrap': 'bg-emerald-100 text-emerald-600'},
+        'error': {'wrap': 'border-red-200 bg-red-50 text-red-800', 'icon': 'alert', 'iconWrap': 'bg-red-100 text-red-600'},
+        'warning': {'wrap': 'border-orange-200 bg-orange-50 text-orange-800', 'icon': 'alert', 'iconWrap': 'bg-orange-100 text-orange-600'},
+        'info': {'wrap': 'border-sky-200 bg-sky-50 text-sky-800', 'icon': 'info', 'iconWrap': 'bg-sky-100 text-sky-600'}
+    } %}
+    <div class="container-page space-y-3 pt-5" aria-live="polite">
+        {% for type, messages in flashBag %}
+            {% set style = styles[type]|default(styles['info']) %}
+            {% for message in messages %}
+                <div data-flash class="flex items-start gap-3 rounded-2xl border px-4 py-3.5 text-sm font-medium shadow-card transition duration-300 {{ style.wrap }}">
+                    <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full {{ style.iconWrap }}">{{ icon.icon(style.icon, 'h-4 w-4') }}</span>
+                    <p class="flex-1 leading-relaxed">{{ message }}</p>
+                    <button type="button" data-flash-close class="mt-0.5 rounded-lg p-1 opacity-60 transition hover:bg-black/5 hover:opacity-100" aria-label="Dismiss notification">{{ icon.icon('x', 'h-4 w-4') }}</button>
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+{% endif %}
